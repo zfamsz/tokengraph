@@ -1,0 +1,9 @@
+# TokenGraph .gitignore
+# Raw RugCheck reports are provenance evidence, not repo content (7 MB).
+data/raw/
+# Python bytecode
+__pycache__/
+*.pyc
+# Local overrides / editor files
+.env
+.DS_Store

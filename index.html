@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TokenGraph — Vet Solana tokens from their relationship graph</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>TokenGraph</h1>
+  <p class="tagline">An agent that vets new Solana tokens from their relationship graph — not just market numbers.</p>
+  <p class="badges"><span id="mode-badge" class="badge">SNAPSHOT DEMO</span> <span class="badge">Powered by Relate</span></p>
+</header>
+
+<main>
+  <section id="investigate">
+    <h2>Investigate any token</h2>
+    <div class="row">
+      <input id="mint-input" type="text" placeholder="Paste a mint address, or a symbol like BONK…" autocomplete="off">
+      <button id="vet-btn">Vet token</button>
+    </div>
+    <p class="hint">Snapshot mode vets the 6 tokens in the committed graph. To vet a new token, run collector.py and serve.py locally — see the README.</p>
+    <div id="verdict" class="hidden"></div>
+    <div id="graph-wrap" class="hidden">
+      <h3>Relationship graph</h3>
+      <svg id="graph" width="100%" height="460" role="img" aria-label="Token relationship graph"></svg>
+      <p class="hint">Hover a node to see what it is. Blue is the token, amber is a holder wallet, green is a liquidity pool. Edges are the relationships the verdict is built on.</p>
+    </div>
+    <div id="agent-log-wrap" class="hidden">
+      <h3>Agent log</h3>
+      <ol id="agent-log"></ol>
+    </div>
+  </section>
+
+  <section id="board">
+    <h2>Verdict board</h2>
+    <p class="hint">Tokens in the snapshot graph. Click one to vet it.</p>
+    <div id="token-list" class="cards"></div>
+  </section>
+
+  <section id="how">
+    <h2>How the verdict is made</h2>
+    <p>Every score comes from four Cypher queries run against a Relate graph store (<code>data/graph.rl</code>). The graph holds tokens, wallets, and liquidity pools — and the relationships between them.</p>
+    <ol>
+      <li><strong>Deployer history</strong> — which other tokens did this token's deployer launch?</li>
+      <li><strong>Top-10 holder concentration</strong> — what share of supply do the 10 largest holders control?</li>
+      <li><strong>Shared-holder cluster</strong> — which wallets hold &gt;5% here and &gt;5% in another token?</li>
+      <li><strong>Liquidity lock</strong> — is the LP locked, and how much of it?</li>
+    </ol>
+    <p>Score 0–100. <strong>≥70 SAFE</strong>, <strong>45–69 CAUTION</strong>, <strong>&lt;45 HIGH RISK</strong>. See <code>queries.cypher</code> for the exact queries and <code>vet.py</code> for the scoring rules. The score also counts the RugCheck risk score and the mint/freeze authority stored on each token node.</p>
+  </section>
+
+  <section id="honesty">
+    <h2>What this does not claim</h2>
+    <p>TokenGraph scores what the graph shows: deployer history, holder concentration, shared-holder clusters, and LP locks, plus the RugCheck risk score stored on each token. A high score means the relationships look healthy — not that the token is safe. New tokens can have thin graphs. Always do your own research.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Built with <a href="https://relatedb.ai" target="_blank" rel="noopener">Relate</a> for the <a href="https://relate.devpost.com/" target="_blank" rel="noopener">Relate by Neo4j Hackathon</a>. Snapshot data: RugCheck API + Solana public RPC. Author: zfamsz. License: MIT.</p>
+</footer>
+
+<script src="data/snapshot.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

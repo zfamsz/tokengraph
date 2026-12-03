@@ -1,0 +1,1 @@
+{"mcpServers":{"tokengraph":{"args":["serve","--mcp","stdio","--database","data/graph.rl","--read-only"],"command":"relate"}}}

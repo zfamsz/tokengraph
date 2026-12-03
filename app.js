@@ -1,0 +1,229 @@
+/* TokenGraph demo UI.
+   Two data paths, same rendering:
+   - Live: serve.py — GET /api/tokens, POST /api/vet, GET /api/graph.
+   - Static: the embedded snapshot (data/snapshot.js, generated from the
+     Relate graph store by build_snapshot.py). Used when no server is
+     reachable — e.g. the GitHub Pages demo or a plain file:// open.
+   No API keys, no external requests. */
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+const SNAPSHOT = window.TOKENGRAPH_SNAPSHOT || null;
+
+function verdictClass(v) {
+  return v === "SAFE" ? "safe" : v === "CAUTION" ? "caution" : "risk";
+}
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[c]));
+}
+
+function renderBoard(tokens) {
+  const list = $("token-list");
+  list.innerHTML = "";
+  tokens.forEach((t) => {
+    const card = document.createElement("button");
+    card.className = "card " + verdictClass(t.verdict);
+    card.innerHTML =
+      "<strong>" + esc(t.symbol) + "</strong>" +
+      "<span class='score'>" + t.score + "/100</span>" +
+      "<span class='verdict'>" + t.verdict + "</span>" +
+      "<span class='name'>" + esc(t.name || "") + "</span>";
+    card.addEventListener("click", () => vet({ mint: t.mint }));
+    list.appendChild(card);
+  });
+}
+
+async function loadBoard() {
+  try {
+    const res = await fetch("/api/tokens");
+    if (!res.ok) throw new Error("api " + res.status);
+    const data = await res.json();
+    renderBoard(data.tokens);
+  } catch (e) {
+    // No server (static demo / file://) — fall back to the embedded snapshot.
+    if (SNAPSHOT && SNAPSHOT.tokens && SNAPSHOT.tokens.length) {
+      renderBoard(SNAPSHOT.tokens);
+    } else {
+      $("token-list").innerHTML =
+        "<p>Could not load the token board. Is serve.py running?</p>";
+    }
+  }
+}
+
+function logLines(report) {
+  const ev = report.evidence;
+  const lines = [
+    "Query Q1 — deployer history: " +
+      (ev.deployer_tokens.length
+        ? ev.deployer_tokens.length + " other token(s) by the same deployer"
+        : "deployer launched nothing else in this graph"),
+    "Query Q2 — top-10 holders: " +
+      (ev.top10pct == null
+        ? "no holder data"
+        : ev.top10pct.toFixed(1) + "% of supply"),
+    "Query Q3 — shared-holder cluster: " +
+      (ev.cluster_wallets.length
+        ? ev.cluster_wallets.length + " shared big holder(s)"
+        : "no shared big holders"),
+    "Query Q4 — liquidity lock: " +
+      (ev.lpLockedPct == null
+        ? "no pool data"
+        : ev.lpLockedPct.toFixed(1) + "% locked"),
+    "Mint authority: " + (ev.mintAuthority ? "still active" : "revoked"),
+    "Freeze authority: " + (ev.freezeAuthority ? "still active" : "revoked"),
+    "RugCheck risk score on the token node: " + ev.riskScore.toFixed(0) + "/100",
+    "Score " + report.score + "/100 → " + report.verdict,
+  ];
+  return lines;
+}
+
+function renderVerdict(report) {
+  const box = $("verdict");
+  const rows = report.deductions
+    .map((d) => "<li><strong>" + d.points + "</strong> " + esc(d.reason) + "</li>")
+    .join("");
+  box.innerHTML =
+    "<h3>" + esc(report.symbol) + " <span class='muted'>(" + esc(report.name || "") + ")</span></h3>" +
+    "<p class='big-score " + verdictClass(report.verdict) + "'>" +
+    report.score + "/100 · " + report.verdict + "</p>" +
+    "<p class='muted'>Mint: <code>" + esc(report.mint) + "</code></p>" +
+    "<h4>Why this score</h4>" +
+    (rows ? "<ul>" + rows + "</ul>" : "<p>No deductions — clean graph.</p>");
+  box.classList.remove("hidden");
+
+  const log = $("agent-log");
+  log.innerHTML = "";
+  logLines(report).forEach((line) => {
+    const li = document.createElement("li");
+    li.textContent = line;
+    log.appendChild(li);
+  });
+  $("agent-log-wrap").classList.remove("hidden");
+}
+
+const NODE_COLORS = { token: "#2563eb", wallet: "#d97706", pool: "#059669" };
+
+function drawGraph(graph, centerMint) {
+  const svg = $("graph");
+  const width = svg.clientWidth || 640;
+  const height = 460;
+  svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+  svg.innerHTML = "";
+  const ns = "http://www.w3.org/2000/svg";
+  const cx = width / 2, cy = height / 2;
+  const others = graph.nodes.filter((n) => n.id !== centerMint);
+  const pos = {};
+  pos[centerMint] = { x: cx, y: cy };
+  others.forEach((n, i) => {
+    const angle = (2 * Math.PI * i) / Math.max(others.length, 1) - Math.PI / 2;
+    const r = Math.min(width, height) * 0.40;
+    pos[n.id] = { x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) };
+  });
+
+  // Edges only — no edge labels: the relationship is shown by the node
+  // colours and the hover tooltip, and edge text collided with node labels.
+  graph.edges.forEach((e) => {
+    const a = pos[e.from], b = pos[e.to];
+    if (!a || !b) return;
+    const line = document.createElementNS(ns, "line");
+    line.setAttribute("x1", a.x); line.setAttribute("y1", a.y);
+    line.setAttribute("x2", b.x); line.setAttribute("y2", b.y);
+    line.setAttribute("class", "edge");
+    svg.appendChild(line);
+  });
+
+  graph.nodes.forEach((n) => {
+    const p = pos[n.id];
+    if (!p) return;
+    const g = document.createElementNS(ns, "g");
+    g.setAttribute("class", "node");
+    const circle = document.createElementNS(ns, "circle");
+    circle.setAttribute("cx", p.x); circle.setAttribute("cy", p.y);
+    circle.setAttribute("r", n.id === centerMint ? 26 : 18);
+    circle.setAttribute("fill", NODE_COLORS[n.type] || "#666");
+    g.appendChild(circle);
+    const text = document.createElementNS(ns, "text");
+    const isCenter = n.id === centerMint;
+    // Center token label sits inside its big circle; outer labels sit
+    // below their circle — 8-char addresses overflow a small circle.
+    text.setAttribute("x", p.x);
+    text.setAttribute("y", isCenter ? p.y + 4 : p.y + 32);
+    text.setAttribute("class", isCenter ? "node-label" : "node-tag");
+    text.textContent = n.label;
+    g.appendChild(text);
+    // Full detail lives in the hover tooltip, not in rendered text —
+    // rendered sub-labels collided with neighbouring nodes.
+    const title = document.createElementNS(ns, "title");
+    title.textContent = n.type + ": " + n.id +
+      (n.riskScore != null ? " · risk " + n.riskScore : "") +
+      (n.pct != null ? " · holds " + n.pct.toFixed(1) + "%" : "") +
+      (n.lpLockedPct != null ? " · " + n.lpLockedPct.toFixed(0) + "% LP locked" : "");
+    g.appendChild(title);
+    svg.appendChild(g);
+  });
+  $("graph-wrap").classList.remove("hidden");
+}
+
+async function vet(payload) {
+  const btn = $("vet-btn");
+  btn.disabled = true;
+  btn.textContent = "Vetting…";
+  try {
+    const res = await fetch("/api/vet", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      $("verdict").innerHTML = "<p>" + esc(data.error || "Vetting failed.") + "</p>";
+      $("verdict").classList.remove("hidden");
+      return;
+    }
+    renderVerdict(data);
+    const gres = await fetch("/api/graph?mint=" + encodeURIComponent(data.mint));
+    if (gres.ok) drawGraph(await gres.json(), data.mint);
+  } catch (e) {
+    // No server — vet from the embedded snapshot instead.
+    const report = snapshotReport(payload);
+    if (report) {
+      renderVerdict(report);
+      const graph = SNAPSHOT.graphs && SNAPSHOT.graphs[report.mint];
+      if (graph) drawGraph(graph, report.mint);
+    } else {
+      $("verdict").innerHTML =
+        "<p>Could not reach the server, and this token is not in the snapshot. " +
+        "Run serve.py, or pick a token from the board.</p>";
+      $("verdict").classList.remove("hidden");
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Vet token";
+  }
+}
+
+function snapshotReport(payload) {
+  if (!SNAPSHOT || !SNAPSHOT.reports) return null;
+  if (payload.mint) return SNAPSHOT.reports[payload.mint] || null;
+  if (payload.symbol) {
+    const t = (SNAPSHOT.tokens || []).find((x) => x.symbol === payload.symbol);
+    return t ? SNAPSHOT.reports[t.mint] || null : null;
+  }
+  return null;
+}
+
+$("vet-btn").addEventListener("click", () => {
+  const value = $("mint-input").value.trim();
+  if (!value) return;
+  // A 32-44 char base58 string is a mint; anything shorter is a symbol.
+  if (/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value)) vet({ mint: value });
+  else vet({ symbol: value.toUpperCase() });
+});
+$("mint-input").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") $("vet-btn").click();
+});
+
+loadBoard();
