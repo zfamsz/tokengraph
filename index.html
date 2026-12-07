@@ -51,6 +51,17 @@
     <p>Score 0–100. <strong>≥70 SAFE</strong>, <strong>45–69 CAUTION</strong>, <strong>&lt;45 HIGH RISK</strong>. See <code>queries.cypher</code> for the exact queries and <code>vet.py</code> for the scoring rules. The score also counts the RugCheck risk score and the mint/freeze authority stored on each token node.</p>
   </section>
 
+  <section id="local">
+    <h2>Run it locally</h2>
+    <p>The snapshot above is fixed. To vet a new token yourself, run the same pipeline on your own machine:</p>
+    <ol>
+      <li>Install Relate: <code>curl -fsSL https://relatedb.ai/install.sh | sh</code>, then <code>pip install --user relate-db</code></li>
+      <li>The store ships committed and ready to query — rebuild it from the seed only after collecting fresh data: <code>relate -d data/graph.rl &lt; data/seed.cypher</code></li>
+      <li>Serve it: <code>python3 serve.py --port 8000</code> — then open <code>http://127.0.0.1:8000/</code></li>
+    </ol>
+    <p>Fresh data for any mint: <code>python3 collector.py --mints &lt;MINT&gt;</code>, then <code>relate -d data/graph.rl &lt; data/seed.cypher</code> and <code>python3 build_snapshot.py</code>. Full details are in the README.</p>
+  </section>
+
   <section id="honesty">
     <h2>What this does not claim</h2>
     <p>TokenGraph scores what the graph shows: deployer history, holder concentration, shared-holder clusters, and LP locks, plus the RugCheck risk score stored on each token. A high score means the relationships look healthy — not that the token is safe. New tokens can have thin graphs. Always do your own research.</p>
