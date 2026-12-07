@@ -85,3 +85,37 @@ code { background: #eee; padding: 1px 5px; border-radius: 4px; font-size: 0.9em;
 
 footer { margin-top: 40px; padding-top: 12px; border-top: 1px solid #ddd; color: #555; font-size: 0.9rem; }
 a { color: #1d4ed8; }
+
+.steps { list-style: none; padding: 0; counter-reset: step; }
+.steps li { counter-increment: step; margin: 16px 0; }
+.steps li > strong::before { content: counter(step) ". "; }
+.cmd {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #111;
+}
+.cmd code {
+  flex: 1;
+  padding: 0;
+  background: transparent;
+  color: #d4d4d4;
+  font-family: ui-monospace, monospace;
+  font-size: 0.9rem;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.copy-btn {
+  flex: none;
+  padding: 4px 10px;
+  font-size: 0.85rem;
+  border: 1px solid #555;
+  border-radius: 6px;
+  background: #222;
+  color: #fff;
+  cursor: pointer;
+}
+.copy-btn.copied { background: #166534; border-color: #166534; }

@@ -52,12 +52,25 @@
   </section>
 
   <section id="local">
-    <h2>Run it locally</h2>
+    <h2>Run it in three steps</h2>
     <p>The snapshot above is fixed. To vet a new token yourself, run the same pipeline on your own machine:</p>
-    <ol>
-      <li>Install Relate: <code>curl -fsSL https://relatedb.ai/install.sh | sh</code>, then <code>pip install --user relate-db</code></li>
-      <li>The store ships committed and ready to query — rebuild it from the seed only after collecting fresh data: <code>relate -d data/graph.rl &lt; data/seed.cypher</code></li>
-      <li>Serve it: <code>python3 serve.py --port 8000</code> — then open <code>http://127.0.0.1:8000/</code></li>
+    <ol class="steps">
+      <li>
+        <strong>Install Relate</strong>
+        <div class="cmd"><code>curl -fsSL https://relatedb.ai/install.sh | sh
+pip install --user relate-db</code><button type="button" class="copy-btn" data-copy="curl -fsSL https://relatedb.ai/install.sh | sh
+pip install --user relate-db">Copy</button></div>
+      </li>
+      <li>
+        <strong>Build the graph</strong>
+        <div class="cmd"><code>relate -d data/graph.rl &lt; data/seed.cypher</code><button type="button" class="copy-btn" data-copy="relate -d data/graph.rl &lt; data/seed.cypher">Copy</button></div>
+        <p class="hint">The store ships committed and ready to query — rebuild it from the seed only after collecting fresh data.</p>
+      </li>
+      <li>
+        <strong>Serve it</strong>
+        <div class="cmd"><code>python3 serve.py --port 8000</code><button type="button" class="copy-btn" data-copy="python3 serve.py --port 8000">Copy</button></div>
+        <p class="hint">Then open <code>http://127.0.0.1:8000/</code></p>
+      </li>
     </ol>
     <p>Fresh data for any mint: <code>python3 collector.py --mints &lt;MINT&gt;</code>, then <code>relate -d data/graph.rl &lt; data/seed.cypher</code> and <code>python3 build_snapshot.py</code>. Full details are in the README.</p>
   </section>
@@ -74,5 +87,29 @@
 
 <script src="data/snapshot.js"></script>
 <script src="app.js"></script>
+<script>
+document.querySelectorAll('.copy-btn').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var text = btn.getAttribute('data-copy');
+    function done() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function () { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      done();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else { fallback(); }
+  });
+});
+</script>
 </body>
 </html>
