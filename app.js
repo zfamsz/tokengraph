@@ -244,25 +244,4 @@ document.querySelectorAll(".copy-btn").forEach((button) => {
   });
 });
 
-/* Plain slide story: the sticky panel follows the slide in view.
-   Corner notes come from each step, so every stage explains itself
-   differently. Without IntersectionObserver the first slide stays. */
-(function slideStory() {
-  const panel = $("slide-panel");
-  const steps = document.querySelectorAll(".slide-step");
-  if (!panel || !steps.length || !("IntersectionObserver" in window)) return;
-  const setStage = (step) => {
-    steps.forEach((s) => s.classList.toggle("is-active", s === step));
-    panel.dataset.stage = step.dataset.stage;
-    $("slide-kicker").textContent = step.dataset.kicker;
-    $("slide-signal").textContent = step.dataset.signal;
-    $("slide-change").textContent = step.dataset.change;
-    $("slide-next").textContent = step.dataset.next;
-  };
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => { if (entry.isIntersecting) setStage(entry.target); });
-  }, { rootMargin: "-42% 0px -42% 0px" });
-  steps.forEach((step) => observer.observe(step));
-})();
-
 loadBoard();
