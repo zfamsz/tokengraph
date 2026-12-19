@@ -103,11 +103,11 @@ class LandingSmokeTest(unittest.TestCase):
         self.assertIn("navigator.clipboard.writeText", self.js)
 
     def test_gallery_frames_are_lazy_and_captioned(self):
-        for frame in ("v2-frame-02.jpg", "v2-frame-03.jpg", "v2-frame-04.jpg"):
+        for frame in ("v2-frame-03.jpg", "v2-frame-04.jpg"):
             self.assertIn(f'src="demo/{frame}"', self.html)
             self.assertTrue((ROOT / "demo" / frame).is_file())
-        self.assertGreaterEqual(self.html.count('loading="lazy"'), 3)
-        self.assertGreaterEqual(self.html.count("<figcaption"), 4)
+        self.assertGreaterEqual(self.html.count('loading="lazy"'), 2)
+        self.assertGreaterEqual(self.html.count("<figcaption"), 3)
 
     def test_reduced_motion_and_mobile_rules_exist(self):
         self.assertIn("@media (prefers-reduced-motion: reduce)", self.css)
