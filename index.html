@@ -3,81 +3,201 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="TokenGraph vets Solana tokens from their relationship graph: deployer history, holder concentration, shared holders, and liquidity locks.">
 <title>TokenGraph — Vet Solana tokens from their relationship graph</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header>
-  <h1>TokenGraph</h1>
-  <p class="tagline">An agent that vets new Solana tokens from their relationship graph — not just market numbers.</p>
-  <p class="badges"><span id="mode-badge" class="badge">SNAPSHOT DEMO</span> <span class="badge">Powered by Relate</span></p>
+<a class="skip-link" href="#demo">Skip to the demo</a>
+
+<header class="site-header">
+  <a class="brand" href="#top" aria-label="TokenGraph home"><span class="brand-mark" aria-hidden="true"></span>TokenGraph</a>
+  <nav aria-label="Page sections">
+    <a href="#problem">Problem</a>
+    <a href="#how">How it works</a>
+    <a href="#demo">Demo</a>
+    <a href="#evidence">Evidence</a>
+    <a href="#run">Run it</a>
+  </nav>
 </header>
 
-<main>
-  <section id="investigate">
-    <h2>Investigate any token</h2>
-    <div class="row">
-      <input id="mint-input" type="text" placeholder="Paste a mint address, or a symbol like BONK…" autocomplete="off">
-      <button id="vet-btn">Vet token</button>
+<main id="top">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="eyebrow">Relationship graph · Solana token vetting</p>
+      <h1 id="hero-title">Market numbers can look fine. Relationships tell on a token.</h1>
+      <p class="lede">TokenGraph follows the wallets, pools, and shared holders around a token, then turns four graph questions into one score with every deduction shown.</p>
+      <div class="hero-actions">
+        <a class="button primary" href="#demo">Try the snapshot demo</a>
+        <a class="button secondary" href="#run">Run the Python</a>
+      </div>
+      <p class="badges"><span id="mode-badge" class="badge">SNAPSHOT DEMO</span><span class="badge">No install for this page</span><span class="badge">Powered by Relate</span></p>
     </div>
-    <p class="hint">Snapshot mode vets the 6 tokens in the committed graph. To vet a new token, run collector.py and serve.py locally — see the README.</p>
-    <div id="verdict" class="hidden"></div>
+
+    <figure class="hero-diagram" aria-labelledby="diagram-caption">
+      <svg viewBox="0 0 560 430" role="img" aria-labelledby="diagram-title diagram-desc">
+        <title id="diagram-title">Token relationship graph</title>
+        <desc id="diagram-desc">A token in the centre connected to holder wallets, a shared-holder cluster, liquidity pools, and a deployer path. Pulses travel along the edges toward the score.</desc>
+        <defs>
+          <radialGradient id="tokenGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#67e8f9"></stop>
+            <stop offset="100%" stop-color="#2563eb"></stop>
+          </radialGradient>
+        </defs>
+        <g class="diagram-edges" aria-hidden="true">
+          <path d="M280 215 L112 92"></path>
+          <path d="M280 215 L92 300"></path>
+          <path d="M280 215 L205 356"></path>
+          <path d="M280 215 L392 344"></path>
+          <path d="M280 215 L462 286"></path>
+          <path d="M280 215 L448 96"></path>
+          <path class="edge-shared" d="M112 92 Q280 18 448 96"></path>
+          <path class="edge-shared" d="M92 300 Q180 392 205 356"></path>
+        </g>
+        <g class="pulses" aria-hidden="true">
+          <circle class="pulse p1" r="5"><animateMotion dur="3.6s" repeatCount="indefinite" path="M112 92 L280 215"></animateMotion></circle>
+          <circle class="pulse p2" r="5"><animateMotion dur="4.2s" begin="-1.2s" repeatCount="indefinite" path="M448 96 L280 215"></animateMotion></circle>
+          <circle class="pulse p3" r="5"><animateMotion dur="3.9s" begin="-2s" repeatCount="indefinite" path="M392 344 L280 215"></animateMotion></circle>
+          <circle class="pulse p4" r="5"><animateMotion dur="4.6s" begin="-0.6s" repeatCount="indefinite" path="M92 300 L280 215"></animateMotion></circle>
+        </g>
+        <g class="diagram-nodes" aria-hidden="true">
+          <circle class="node wallet" cx="112" cy="92" r="34"></circle><text x="112" y="88">Wallet</text><text class="small" x="112" y="106">28.9%</text>
+          <circle class="node wallet" cx="448" cy="96" r="34"></circle><text x="448" y="92">Wallet</text><text class="small" x="448" y="110">shared</text>
+          <circle class="node wallet" cx="92" cy="300" r="30"></circle><text x="92" y="305">Holder</text>
+          <circle class="node pool" cx="205" cy="356" r="34"></circle><text x="205" y="352">LP pool</text><text class="small" x="205" y="370">locked?</text>
+          <circle class="node pool" cx="392" cy="344" r="34"></circle><text x="392" y="340">LP pool</text><text class="small" x="392" y="358">dex</text>
+          <circle class="node deployer" cx="458" cy="286" r="36"></circle><text x="458" y="282" font-size="13">Deployer</text><text class="small" x="458" y="300">history</text>
+          <circle class="node token" cx="280" cy="215" r="58"></circle>
+          <text class="token-label" x="280" y="208">TOKEN</text>
+          <text class="token-score" x="280" y="236">score / 100</text>
+        </g>
+      </svg>
+      <figcaption id="diagram-caption">One token, four questions: who launched it, who holds it, who overlaps, and whether liquidity can walk away.</figcaption>
+    </figure>
+  </section>
+
+  <section class="stats" aria-label="Snapshot at a glance">
+    <div><strong>6</strong><span>real tokens</span></div>
+    <div><strong>52</strong><span>wallets</span></div>
+    <div><strong>18</strong><span>liquidity pools</span></div>
+    <div><strong>4</strong><span>graph queries</span></div>
+  </section>
+
+  <section id="problem" class="section split">
+    <div>
+      <p class="eyebrow">The problem</p>
+      <h2>A clean chart can hide a crowded exit.</h2>
+    </div>
+    <div class="prose">
+      <p>A new token can show liquidity and volume while a few wallets control most of the supply, the same holders sit across several launches, or the mint authority can still inflate supply.</p>
+      <p>Those are relationship facts. TokenGraph stores them as a graph, queries the paths, and shows the evidence behind each deduction instead of asking you to trust a single risk number.</p>
+    </div>
+  </section>
+
+  <section id="how" class="section">
+    <p class="eyebrow">How it works</p>
+    <h2>Four questions. One visible score.</h2>
+    <ol class="steps">
+      <li><span>01</span><h3>Deployer history</h3><p>Which other tokens did this deployer launch, and how risky were they?</p></li>
+      <li><span>02</span><h3>Holder concentration</h3><p>What share of supply do the ten largest holders control?</p></li>
+      <li><span>03</span><h3>Shared-holder cluster</h3><p>Which wallets hold more than 5% here and more than 5% in another token?</p></li>
+      <li><span>04</span><h3>Liquidity lock</h3><p>Is the best pool in the graph locked, and by how much?</p></li>
+    </ol>
+    <p class="score-line"><strong>≥70 SAFE</strong><span>45–69 CAUTION</span><span>&lt;45 HIGH RISK</span></p>
+    <p class="hint">The stored RugCheck risk score and active mint/freeze authorities also deduct. Exact rules live in <code>vet.py</code>; exact Cypher lives in <code>queries.cypher</code>.</p>
+  </section>
+
+  <section id="demo" class="section demo-panel" aria-labelledby="demo-title">
+    <p class="eyebrow">Interactive snapshot</p>
+    <h2 id="demo-title">Pick a token. See why it scored that way.</h2>
+    <p class="hint">This page carries a snapshot generated from the committed Relate store. It works from a plain file open; no account, API key, or server is needed for these six tokens.</p>
+
+    <div class="row">
+      <label class="sr-only" for="mint-input">Mint address or token symbol</label>
+      <input id="mint-input" type="text" placeholder="Paste a mint address, or a symbol like RENDER…" autocomplete="off">
+      <button id="vet-btn" type="button">Vet token</button>
+    </div>
+    <div id="verdict" class="hidden" aria-live="polite"></div>
     <div id="graph-wrap" class="hidden">
       <h3>Relationship graph</h3>
       <svg id="graph" width="100%" height="460" role="img" aria-label="Token relationship graph"></svg>
-      <p class="hint">Hover a node to see what it is. Blue is the token, amber is a holder wallet, green is a liquidity pool. Edges are the relationships the verdict is built on.</p>
+      <p class="hint">Hover or tap a node for detail. Blue is the token, amber is a holder wallet, green is a liquidity pool.</p>
     </div>
     <div id="agent-log-wrap" class="hidden">
-      <h3>Agent log</h3>
+      <h3>Query log</h3>
       <ol id="agent-log"></ol>
     </div>
-  </section>
 
-  <section id="board">
-    <h2>Verdict board</h2>
-    <p class="hint">Tokens in the snapshot graph. Click one to vet it.</p>
+    <h3 class="board-title">Verdict board</h3>
+    <p class="hint">Snapshot from 3 December 2026. Select a card to load its full report.</p>
     <div id="token-list" class="cards"></div>
   </section>
 
-  <section id="how">
-    <h2>How the verdict is made</h2>
-    <p>Every score comes from four Cypher queries run against a Relate graph store (<code>data/graph.rl</code>). The graph holds tokens, wallets, and liquidity pools — and the relationships between them.</p>
-    <ol>
-      <li><strong>Deployer history</strong> — which other tokens did this token's deployer launch?</li>
-      <li><strong>Top-10 holder concentration</strong> — what share of supply do the 10 largest holders control?</li>
-      <li><strong>Shared-holder cluster</strong> — which wallets hold &gt;5% here and &gt;5% in another token?</li>
-      <li><strong>Liquidity lock</strong> — is the LP locked, and how much of it?</li>
-    </ol>
-    <p>Score 0–100. <strong>≥70 SAFE</strong>, <strong>45–69 CAUTION</strong>, <strong>&lt;45 HIGH RISK</strong>. See <code>queries.cypher</code> for the exact queries and <code>vet.py</code> for the scoring rules. The score also counts the RugCheck risk score and the mint/freeze authority stored on each token node.</p>
+  <section id="evidence" class="section">
+    <p class="eyebrow">Snapshot evidence</p>
+    <h2>Real tokens, including the awkward ones.</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Token</th><th>Score</th><th>Verdict</th><th>What moved it</th></tr></thead>
+        <tbody>
+          <tr><td>POPCAT</td><td>90</td><td><span class="pill safe">SAFE</span></td><td>Clean RugCheck score, authorities revoked</td></tr>
+          <tr><td>PYTH</td><td>89</td><td><span class="pill safe">SAFE</span></td><td>Low stored risk, authorities revoked</td></tr>
+          <tr><td>BOME</td><td>62</td><td><span class="pill caution">CAUTION</span></td><td>Top 10 hold 68.6%; two shared big holders with RENDER</td></tr>
+          <tr><td>RAY</td><td>59</td><td><span class="pill caution">CAUTION</span></td><td>Top 10 hold 77.8%</td></tr>
+          <tr><td>ORCA</td><td>46</td><td><span class="pill caution">CAUTION</span></td><td>Mint authority active, but holder spread is moderate</td></tr>
+          <tr><td>RENDER</td><td>35</td><td><span class="pill risk">HIGH RISK</span></td><td>Mint and freeze authorities active; stored risk 76/100</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="hint">Sources and anomalies are documented in <code>data/PROVENANCE.md</code>. The store holds 55 HOLDS, 18 POOL_FOR, 5 PROVIDES_LIQUIDITY, and 2 SHARES_HOLDER_WITH edges.</p>
+
+    <div class="gallery" aria-label="Recorded demo frames">
+      <figure>
+        <img src="demo/v2-frame-02.jpg" alt="Recorded TokenGraph demo showing RENDER at 35 out of 100, HIGH RISK, with its deductions" loading="lazy" width="540" height="993">
+        <figcaption><strong>Verdict first.</strong> RENDER lands at 35/100, with each deduction named.</figcaption>
+      </figure>
+      <figure>
+        <img src="demo/v2-frame-03.jpg" alt="Recorded TokenGraph demo showing the query log and six-token verdict board" loading="lazy" width="540" height="993">
+        <figcaption><strong>Queries stay visible.</strong> The log and board use the same snapshot as this page.</figcaption>
+      </figure>
+      <figure>
+        <img src="demo/v2-frame-04.jpg" alt="Recorded TokenGraph demo showing how the verdict is made and what it does not claim" loading="lazy" width="540" height="993">
+        <figcaption><strong>Limits stay on screen.</strong> Method and non-claims are part of the demo, not fine print.</figcaption>
+      </figure>
+    </div>
   </section>
 
-  <section id="local">
-    <h2>Run it in three steps</h2>
-    <p>The snapshot above is fixed. To vet a new token yourself, run the same pipeline on your own machine:</p>
-    <ol class="steps">
-      <li>
-        <strong>Install Relate</strong>
-        <div class="cmd"><code>curl -fsSL https://relatedb.ai/install.sh | sh
-pip install --user relate-db</code><button type="button" class="copy-btn" data-copy="curl -fsSL https://relatedb.ai/install.sh | sh
-pip install --user relate-db">Copy</button></div>
-      </li>
-      <li>
-        <strong>Build the graph</strong>
-        <div class="cmd"><code>relate -d data/graph.rl &lt; data/seed.cypher</code><button type="button" class="copy-btn" data-copy="relate -d data/graph.rl &lt; data/seed.cypher">Copy</button></div>
-        <p class="hint">The store ships committed and ready to query — rebuild it from the seed only after collecting fresh data.</p>
-      </li>
-      <li>
-        <strong>Serve it</strong>
-        <div class="cmd"><code>python3 serve.py --port 8000</code><button type="button" class="copy-btn" data-copy="python3 serve.py --port 8000">Copy</button></div>
-        <p class="hint">Then open <code>http://127.0.0.1:8000/</code></p>
-      </li>
-    </ol>
-    <p>Fresh data for any mint: <code>python3 collector.py --mints &lt;MINT&gt;</code>, then <code>relate -d data/graph.rl &lt; data/seed.cypher</code> and <code>python3 build_snapshot.py</code>. Full details are in the README.</p>
+  <section id="run" class="section run-panel">
+    <p class="eyebrow">Run it yourself</p>
+    <h2>The commands are real Python, not decoration.</h2>
+    <p>Start with the offline checks. They need no network and do not open or change the graph store.</p>
+
+    <div class="command">
+      <div><h3>Check the snapshot and scoring arithmetic</h3><code>python3 -m unittest discover -s tests -v</code></div>
+      <button type="button" class="copy-btn" data-copy="python3 -m unittest discover -s tests -v">Copy</button>
+    </div>
+    <div class="command">
+      <div><h3>Vet RENDER from the committed graph</h3><code>python3 vet.py --symbol RENDER</code><p>Needs the Relate Python package installed; see README for the live path.</p></div>
+      <button type="button" class="copy-btn" data-copy="python3 vet.py --symbol RENDER">Copy</button>
+    </div>
+    <div class="command">
+      <div><h3>Serve the live local demo</h3><code>python3 serve.py --port 8000</code><p>Then open <code>http://127.0.0.1:8000/</code>. Stop other TokenGraph processes first; the store is single-process.</p></div>
+      <button type="button" class="copy-btn" data-copy="python3 serve.py --port 8000">Copy</button>
+    </div>
+    <p class="copy-status" id="copy-status" aria-live="polite"></p>
   </section>
 
-  <section id="honesty">
-    <h2>What this does not claim</h2>
-    <p>TokenGraph scores what the graph shows: deployer history, holder concentration, shared-holder clusters, and LP locks, plus the RugCheck risk score stored on each token. A high score means the relationships look healthy — not that the token is safe. New tokens can have thin graphs. Always do your own research.</p>
+  <section id="honesty" class="section split limits">
+    <div>
+      <p class="eyebrow">Honest limits</p>
+      <h2>What this does not claim</h2>
+    </div>
+    <ul class="limit-list">
+      <li><strong>No deployer edges in this snapshot.</strong> RugCheck returned no creator for these six tokens, so the deployer query runs and finds nothing. Nothing was invented to fill the gap.</li>
+      <li><strong>LP lock uses the best-locked pool.</strong> A stricter view can inspect every pool in the graph.</li>
+      <li><strong>ORCA is flagged, not condemned.</strong> Its active mint authority costs the full deduction, even though emissions explain why it exists.</li>
+      <li><strong>SAFE is not a guarantee.</strong> It means the relationships in this snapshot look healthy. Thin or stale graphs deserve suspicion.</li>
+    </ul>
   </section>
 </main>
 
@@ -87,29 +207,5 @@ pip install --user relate-db">Copy</button></div>
 
 <script src="data/snapshot.js"></script>
 <script src="app.js"></script>
-<script>
-document.querySelectorAll('.copy-btn').forEach(function (btn) {
-  btn.addEventListener('click', function () {
-    var text = btn.getAttribute('data-copy');
-    function done() {
-      btn.textContent = 'Copied';
-      btn.classList.add('copied');
-      setTimeout(function () { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1500);
-    }
-    function fallback() {
-      var ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); } catch (e) {}
-      document.body.removeChild(ta);
-      done();
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done, fallback);
-    } else { fallback(); }
-  });
-});
-</script>
 </body>
 </html>
