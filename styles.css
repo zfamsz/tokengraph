@@ -148,8 +148,13 @@ tbody tr:last-child td { border-bottom: 0; }
 footer { margin-top: 72px; padding: 26px 0 44px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.92rem; }
 
 @media (max-width: 860px) {
-  .site-header { align-items: flex-start; flex-direction: column; gap: 8px; }
-  nav { gap: 6px 14px; }
+  /* Compact one-line header on phones; not sticky, so it never sits
+     on top of the content while scrolling. Nav scrolls sideways. */
+  .site-header { position: static; flex-wrap: nowrap; gap: 14px; padding: 12px 16px; }
+  .brand { flex: 0 0 auto; }
+  nav { flex-wrap: nowrap; gap: 14px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+  nav::-webkit-scrollbar { display: none; }
+  .section, .demo-panel, .run-panel { scroll-margin-top: 16px; }
   .hero, .split { grid-template-columns: 1fr; }
   h1 { max-width: 12ch; }
   .steps { grid-template-columns: repeat(2, 1fr); }
@@ -157,20 +162,30 @@ footer { margin-top: 72px; padding: 26px 0 44px; border-top: 1px solid var(--lin
   .gallery img { aspect-ratio: auto; max-height: 720px; }
 }
 @media (max-width: 640px) {
-  /* Snapshot table must fit the phone, not force a 680px sideways scroll:
-     the bottom RENDER row was cut off on the right and its HIGH RISK
-     pill wrapped into two lines. */
-  .table-wrap { overflow-x: visible; }
-  table { min-width: 0; font-size: 0.92rem; table-layout: fixed; }
-  th:nth-child(1), td:nth-child(1) { width: 25%; }
-  th:nth-child(2), td:nth-child(2) { width: 14%; }
-  th:nth-child(3), td:nth-child(3) { width: 27%; }
-  th:nth-child(4), td:nth-child(4) { width: 34%; }
-  th, td { padding: 11px 8px; }
-  th { font-size: 0.72rem; letter-spacing: 0.03em; }
-  td:first-child { font-weight: 700; overflow-wrap: anywhere; }
-  td:last-child { overflow-wrap: anywhere; }
-  .pill { white-space: nowrap; font-size: 0.72rem; padding: 2px 7px; }
+  /* Snapshot evidence becomes one roomy card per token on phones.
+     Squeezing four columns into ~360px made the explanation column
+     a narrow vertical stack (RENDER read as one word per line).
+     Card layout: token + score + verdict on the top row, the
+     explanation full width underneath. Desktop keeps the table. */
+  .table-wrap { overflow: visible; border: 0; border-radius: 0; background: transparent; }
+  table, tbody, tr, td { display: block; }
+  table { min-width: 0; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  tbody { display: grid; gap: 12px; }
+  tbody tr {
+    display: grid; grid-template-columns: auto auto 1fr; align-items: center;
+    column-gap: 12px; row-gap: 6px;
+    padding: 16px 18px; background: #fff;
+    border: 1px solid var(--line); border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(20,33,61,0.05);
+  }
+  th, td { padding: 0; border-bottom: 0; }
+  td:nth-child(1) { font-size: 1.08rem; font-weight: 800; letter-spacing: 0.01em; }
+  td:nth-child(2) { color: var(--muted); font-weight: 750; }
+  td:nth-child(2)::after { content: " / 100"; font-size: 0.82rem; font-weight: 650; }
+  td:nth-child(3) { justify-self: end; }
+  td:nth-child(4) { grid-column: 1 / -1; color: #34405a; line-height: 1.5; }
+  .pill { white-space: nowrap; font-size: 0.78rem; padding: 3px 10px; }
 }
 @media (max-width: 560px) {
   main, footer { width: min(100% - 24px, 1120px); }
