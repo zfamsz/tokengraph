@@ -357,3 +357,7 @@ document.querySelectorAll(".render-row").forEach((row) => {
 });
 
 loadBoard();
+
+// Scroll-reveal: sections fade in as they enter, reduced-motion safe via CSS.
+const revealIO = new IntersectionObserver((es)=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('revealed');revealIO.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.section,.karto-slide,.steps li').forEach(el=>{el.classList.add('reveal');revealIO.observe(el)});
