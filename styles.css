@@ -156,6 +156,22 @@ footer { margin-top: 72px; padding: 26px 0 44px; border-top: 1px solid var(--lin
   .gallery { grid-template-columns: 1fr; }
   .gallery img { aspect-ratio: auto; max-height: 720px; }
 }
+@media (max-width: 640px) {
+  /* Snapshot table must fit the phone, not force a 680px sideways scroll:
+     the bottom RENDER row was cut off on the right and its HIGH RISK
+     pill wrapped into two lines. */
+  .table-wrap { overflow-x: visible; }
+  table { min-width: 0; font-size: 0.92rem; table-layout: fixed; }
+  th:nth-child(1), td:nth-child(1) { width: 25%; }
+  th:nth-child(2), td:nth-child(2) { width: 14%; }
+  th:nth-child(3), td:nth-child(3) { width: 27%; }
+  th:nth-child(4), td:nth-child(4) { width: 34%; }
+  th, td { padding: 11px 8px; }
+  th { font-size: 0.72rem; letter-spacing: 0.03em; }
+  td:first-child { font-weight: 700; overflow-wrap: anywhere; }
+  td:last-child { overflow-wrap: anywhere; }
+  .pill { white-space: nowrap; font-size: 0.72rem; padding: 2px 7px; }
+}
 @media (max-width: 560px) {
   main, footer { width: min(100% - 24px, 1120px); }
   .stats { grid-template-columns: repeat(2, 1fr); }
