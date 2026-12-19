@@ -259,3 +259,28 @@ footer { margin-top: 72px; padding: 26px 0 44px; border-top: 1px solid var(--lin
 .karto-slide h3{font-size:clamp(1.8rem,5vw,2.6rem)}
 .slide-num{display:inline-block;background:#111827;color:#fff;padding:6px 12px;border-radius:999px}
 @media(max-width:640px){.karto-slide{box-shadow:6px 8px 0 #111827}.slide-corners{gap:8px}.slide-corners>div{padding:8px}}
+
+/* Dark one-column long page, Karto-pattern with TokenGraph colours */
+:root{--ink:#f8fafc;--muted:#9aa7bd;--paper:#05070d;--card:#0b1120;--line:rgba(148,163,184,.22);--cyan:#22d3ee;--amber:#f59e0b;--shadow:0 24px 60px rgba(0,0,0,.45)}
+body{background:radial-gradient(circle at 85% 0%,rgba(34,211,238,.16),transparent 32rem),radial-gradient(circle at 0% 45%,rgba(245,158,11,.08),transparent 28rem),#05070d;color:#f8fafc}
+.site-header{background:rgba(5,7,13,.92);border-bottom-color:var(--line)}
+.brand,nav a:hover{color:#fff}.lede,.prose,.karto-slide>p{color:#aeb9cc}
+.eyebrow{color:#fb923c}.accent-word{color:#22d3ee}
+.button.primary{background:#22d3ee;color:#04121a}.button.secondary{background:transparent;color:#fff;border-color:rgba(148,163,184,.45)}
+.badge{background:rgba(255,255,255,.06);color:#cbd5e1;border-color:var(--line)}
+.hero-diagram,.steps li,.demo-panel,.run-panel{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.hero-diagram figcaption,.hint,.muted,.steps p{color:var(--muted)}
+.section{padding-top:clamp(72px,12vw,120px)}
+.stats{background:#0b1120;border-color:var(--line)}
+.karto-slide{border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);color:#f8fafc}
+.karto-slide:nth-child(n){background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02))}
+.karto-slide svg{background:#070b16;border:1px solid var(--line)}
+.karto-slide text{fill:#e2e8f0}.slide-corners>div{background:rgba(255,255,255,.06);border-color:var(--line);color:#fff;box-shadow:none}
+.slide-corners span{color:#fb923c}.slide-num{background:#22d3ee;color:#04121a}
+code{background:rgba(34,211,238,.14);color:#a5f3fc}
+input{background:#070b16;color:#fff;border-color:var(--line)}
+table{color:#e2e8f0}th,td{border-color:var(--line)}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.reveal.revealed{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+@media(max-width:640px){main,footer{width:calc(100% - 36px)}.hero{padding-top:36px}}
