@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="TokenGraph vets Solana tokens from their relationship graph: deployer history, holder concentration, shared holders, and liquidity locks.">
 <title>TokenGraph — Vet Solana tokens from their relationship graph</title>
-<link rel="stylesheet" href="styles.css?v=20261219-renderclick">
+<link rel="stylesheet" href="styles.css?v=20261219-renderonce">
 </head>
 <body>
 <a class="skip-link" href="#demo">Skip to the demo</a>
@@ -189,22 +189,16 @@
           <tr><td>BOME</td><td>62</td><td><span class="pill caution">CAUTION</span></td><td>Top 10 hold 68.6%; two shared big holders with RENDER</td></tr>
           <tr><td>RAY</td><td>59</td><td><span class="pill caution">CAUTION</span></td><td>Top 10 hold 77.8%</td></tr>
           <tr><td>ORCA</td><td>46</td><td><span class="pill caution">CAUTION</span></td><td>Mint authority active, but holder spread is moderate</td></tr>
-          <tr><td>RENDER</td><td>35</td><td><span class="pill risk">HIGH RISK</span></td><td>Mint and freeze authorities active; stored risk 76/100</td></tr>
+          <tr class="render-row" data-vet-symbol="RENDER" tabindex="0" role="button" aria-label="Open RENDER in the interactive demo" title="Tap to open RENDER in the demo"><td>RENDER &#8594;</td><td>35</td><td><span class="pill risk">HIGH RISK</span></td><td>Mint and freeze authorities active; stored risk 76/100</td></tr>
         </tbody>
       </table>
     </div>
+    <p class="hint">Tap the RENDER row to open it in the interactive demo above.</p>
     <p class="hint">Sources and anomalies are documented in <code>data/PROVENANCE.md</code>. The store holds 55 HOLDS, 18 POOL_FOR, 5 PROVIDES_LIQUIDITY, and 2 SHARES_HOLDER_WITH edges.</p>
 
     <h3 class="gallery-title">Recorded demo frames</h3>
     <p class="hint">Still frames from the recorded demo. The six slides are above, before the interactive demo.</p>
     <div class="gallery" aria-label="Recorded demo frames">
-      <figure class="frame-render">
-        <a class="frame-link" href="#demo" data-vet-symbol="RENDER" aria-label="Open RENDER in the interactive demo">
-          <img src="demo/v2-frame-02.jpg" alt="Recorded TokenGraph demo showing RENDER at 35 out of 100, HIGH RISK, with its deductions" loading="lazy" width="540" height="993">
-          <span class="frame-badge">Tap to open RENDER in the demo &#8594;</span>
-        </a>
-        <figcaption><strong>Verdict first.</strong> RENDER lands at 35/100, with each deduction named.</figcaption>
-      </figure>
       <figure>
         <img src="demo/v2-frame-03.jpg" alt="Recorded TokenGraph demo showing the query log and six-token verdict board" loading="lazy" width="540" height="993">
         <figcaption><strong>Queries stay visible.</strong> The log and board use the same snapshot as this page.</figcaption>
@@ -255,6 +249,6 @@
 </footer>
 
 <script src="data/snapshot.js"></script>
-<script src="app.js?v=20261219-renderclick"></script>
+<script src="app.js?v=20261219-renderonce"></script>
 </body>
 </html>
