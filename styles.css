@@ -157,10 +157,11 @@ table { width: 100%; border-collapse: collapse; min-width: 680px; }
 th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid #eee5d4; }
 th { color: var(--muted); font-size: 0.82rem; letter-spacing: 0.06em; text-transform: uppercase; }
 tbody tr:last-child td { border-bottom: 0; }
-.gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 30px; }
-.gallery figure { margin: 0; overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 20px; }
-.gallery img { display: block; width: 100%; height: auto; aspect-ratio: 540 / 993; object-fit: cover; object-position: top; background: #f8fafc; }
-.gallery figcaption { padding: 15px 17px 18px; color: var(--muted); }
+.gallery-title { margin-top: 44px; }
+.gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 26px; }
+.gallery figure { margin: 0; background: transparent; border: 0; }
+.gallery img { display: block; width: 100%; height: auto; aspect-ratio: 540 / 993; object-fit: cover; object-position: top; background: #f8fafc; border: 1px solid var(--line); border-radius: 18px; }
+.gallery figcaption { margin-top: 14px; padding: 0 4px; color: var(--muted); line-height: 1.65; }
 
 .command { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 14px; padding: 18px; border-radius: 16px; background: #111827; color: #e5e7eb; }
 .command h3 { margin: 0 0 8px; font-size: 1rem; }
@@ -186,8 +187,8 @@ footer { margin-top: 72px; padding: 26px 0 44px; border-top: 1px solid var(--lin
   h1 { max-width: 12ch; }
   .steps { grid-template-columns: repeat(2, 1fr); }
   .slide-corners strong{font-size:.82rem}
-  .gallery { grid-template-columns: 1fr; }
-  .gallery img { aspect-ratio: auto; max-height: 720px; }
+  .gallery { grid-template-columns: 1fr; gap: 40px; }
+  .gallery img { aspect-ratio: auto; height: 560px; }
 }
 @media (max-width: 640px) {
   /* Snapshot evidence becomes one roomy card per token on phones.
