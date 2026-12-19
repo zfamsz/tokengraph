@@ -226,4 +226,22 @@ $("mint-input").addEventListener("keydown", (e) => {
   if (e.key === "Enter") $("vet-btn").click();
 });
 
+document.querySelectorAll(".copy-btn").forEach((button) => {
+  button.addEventListener("click", async () => {
+    const command = button.dataset.copy || "";
+    const status = $("copy-status");
+    try {
+      await navigator.clipboard.writeText(command);
+      button.textContent = "Copied";
+      if (status) status.textContent = "Copied: " + command;
+    } catch (e) {
+      // Clipboard access can be unavailable on file:// or older browsers.
+      // Keep the command visible and tell the reader exactly what to copy.
+      button.textContent = "Copy manually";
+      if (status) status.textContent = "Clipboard unavailable. Copy this command: " + command;
+    }
+    window.setTimeout(() => { button.textContent = "Copy"; }, 2200);
+  });
+});
+
 loadBoard();
