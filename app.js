@@ -249,6 +249,13 @@ document.querySelectorAll("[data-vet-symbol]").forEach((link) => {
     const symbol = link.dataset.vetSymbol;
     $("mint-input").value = symbol;
     vet({ symbol });
+    if (link.tagName !== "A") $("demo").scrollIntoView({ behavior: "smooth" });
+  });
+});
+
+document.querySelectorAll(".render-row").forEach((row) => {
+  row.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); row.click(); }
   });
 });
 
