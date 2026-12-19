@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="TokenGraph vets Solana tokens from their relationship graph: deployer history, holder concentration, shared holders, and liquidity locks.">
 <title>TokenGraph — Vet Solana tokens from their relationship graph</title>
-<link rel="stylesheet" href="styles.css?v=20261219-light-karto">
+<link rel="stylesheet" href="styles.css?v=20261219-tools">
 </head>
 <body>
 <a class="skip-link" href="#demo">Skip to the demo</a>
@@ -165,6 +165,19 @@
       <input id="mint-input" type="text" placeholder="Paste any Solana mint for a live check, or a symbol like RENDER…" autocomplete="off">
       <button id="vet-btn" type="button">Vet token</button>
     </div>
+    <p class="api-status"><span id="api-dot" class="api-dot checking"></span><span id="api-status-text">Checking live RugCheck API…</span></p>
+    <div class="tool-row" aria-label="Example mints"><span class="tool-label">Try:</span><span id="example-chips"></span></div>
+    <div class="tool-row" aria-label="Recent vets"><span class="tool-label">Recent:</span><span id="history-chips"><span class="hint">nothing vetted yet this browser</span></span></div>
+    <div class="compare-box">
+      <h3>Compare two tokens</h3>
+      <div class="compare-row">
+        <select id="compare-a" aria-label="First token to compare"></select>
+        <span class="vs">vs</span>
+        <select id="compare-b" aria-label="Second token to compare"></select>
+        <button id="compare-btn" type="button">Compare</button>
+      </div>
+      <div id="compare-out" aria-live="polite"></div>
+    </div>
     <div id="verdict" class="hidden" aria-live="polite"></div>
     <div id="graph-wrap" class="hidden">
       <h3>Relationship graph</h3>
@@ -184,6 +197,13 @@
   <section id="evidence" class="section">
     <p class="eyebrow">Snapshot evidence</p>
     <h2>Real tokens, including the awkward ones.</h2>
+    <div class="evidence-tools" role="group" aria-label="Filter and sort evidence">
+      <button type="button" class="chip-btn active" data-filter="ALL">All</button>
+      <button type="button" class="chip-btn" data-filter="SAFE">SAFE</button>
+      <button type="button" class="chip-btn" data-filter="CAUTION">CAUTION</button>
+      <button type="button" class="chip-btn" data-filter="HIGH RISK">HIGH RISK</button>
+      <button type="button" class="chip-btn" id="sort-btn">Sort: score ↓</button>
+    </div>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Token</th><th>Score</th><th>Verdict</th><th>What moved it</th></tr></thead>
@@ -253,6 +273,6 @@
 </footer>
 
 <script src="data/snapshot.js"></script>
-<script src="app.js?v=20261219-light-karto"></script>
+<script src="app.js?v=20261219-tools"></script>
 </body>
 </html>
