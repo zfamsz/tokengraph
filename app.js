@@ -244,4 +244,12 @@ document.querySelectorAll(".copy-btn").forEach((button) => {
   });
 });
 
+document.querySelectorAll("[data-vet-symbol]").forEach((link) => {
+  link.addEventListener("click", () => {
+    const symbol = link.dataset.vetSymbol;
+    $("mint-input").value = symbol;
+    vet({ symbol });
+  });
+});
+
 loadBoard();
