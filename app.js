@@ -361,3 +361,175 @@ loadBoard();
 // Scroll-reveal: sections fade in as they enter, reduced-motion safe via CSS.
 const revealIO = new IntersectionObserver((es)=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('revealed');revealIO.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll('.section,.karto-slide,.steps li').forEach(el=>{el.classList.add('reveal');revealIO.observe(el)});
+
+/* ---- Toolbelt: history, compare, export, API status, evidence tools ---- */
+let lastReport = null;
+const _renderVerdict = renderVerdict;
+renderVerdict = function (report) {
+  _renderVerdict(report);
+  lastReport = report;
+  saveHistory(report);
+  const ev = report.evidence || {};
+  const bars = [
+    ["Top-10 holders", ev.top10pct, "% of supply"],
+    ["Best LP locked", ev.lpLockedPct, "% locked"],
+    ["RugCheck risk", ev.riskScore, "/100"],
+  ].filter((b) => b[1] != null).map((b) =>
+    "<div class='bar-row'><span>" + b[0] + "</span><div class='bar'><i style='width:" +
+    Math.max(0, Math.min(100, b[1])) + "%'></i></div><strong>" + Number(b[1]).toFixed(1) + b[2] + "</strong></div>").join("");
+  const pools = (ev.pools || []).map((p) =>
+    "<li>" + esc(p.dex || "pool") + " · " + (p.lpLockedPct == null ? "lock unknown" : Number(p.lpLockedPct).toFixed(1) + "% LP locked") +
+    " · <code>" + esc(String(p.pool || "").slice(0, 8)) + "…</code></li>").join("");
+  const cluster = (ev.cluster_wallets || []).map((c) =>
+    "<li><code>" + esc(String(c.wallet || "").slice(0, 8)) + "…</code> holds " +
+    Number(c.pctHere || 0).toFixed(1) + "% here" +
+    (c.otherToken ? " and " + Number(c.pctThere || 0).toFixed(1) + "% of " + esc(c.otherToken) : "") + "</li>").join("");
+  const extra = document.createElement("div");
+  extra.className = "verdict-tools";
+  extra.innerHTML =
+    (bars ? "<h4>Evidence at a glance</h4>" + bars : "") +
+    (pools ? "<details><summary>Pools in this report (" + (ev.pools || []).length + ")</summary><ul>" + pools + "</ul></details>" : "") +
+    (cluster ? "<details><summary>Shared-holder cluster (" + (ev.cluster_wallets || []).length + ")</summary><ul>" + cluster + "</ul></details>" : "") +
+    "<details><summary>How deductions work</summary><p>Top-10 concentration, unlocked liquidity, RugCheck risk, and active mint/freeze authorities each deduct from 100. " +
+    "≥70 SAFE · 45–69 CAUTION · &lt;45 HIGH RISK. Live reports skip deployer/cluster history and say so.</p></details>" +
+    "<div class='export-row'>" +
+    "<button type='button' id='copy-summary'>Copy summary</button>" +
+    "<button type='button' id='dl-json'>Export JSON</button>" +
+    "<button type='button' id='dl-md'>Export Markdown</button>" +
+    "<button type='button' id='copy-cmd'>Copy vet command</button></div>" +
+    "<p class='hint' id='export-status' aria-live='polite'></p>";
+  $("verdict").appendChild(extra);
+  const summary = report.symbol + " " + report.score + "/100 " + report.verdict +
+    " · mint " + report.mint + " · " +
+    (report.deductions || []).map((d) => d.points + " " + d.reason).join("; ");
+  const say = (t) => { $("export-status").textContent = t; };
+  $("copy-summary").onclick = async () => { try { await navigator.clipboard.writeText(summary); say("Summary copied."); } catch (e) { say(summary); } };
+  $("copy-cmd").onclick = async () => {
+    const cmd = "python3 vet.py --symbol " + report.symbol;
+    try { await navigator.clipboard.writeText(cmd); say("Copied: " + cmd); } catch (e) { say("Copy this command: " + cmd); }
+  };
+  const dl = (name, text, type) => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type }));
+    a.download = name; a.click(); URL.revokeObjectURL(a.href); say("Exported " + name);
+  };
+  $("dl-json").onclick = () => dl("tokengraph-" + report.symbol.toLowerCase() + ".json", JSON.stringify(report, null, 2), "application/json");
+  $("dl-md").onclick = () => dl("tokengraph-" + report.symbol.toLowerCase() + ".md",
+    "# " + report.symbol + " — " + report.score + "/100 " + report.verdict + "\n\nMint: `" + report.mint + "`\n\n" +
+    (report.deductions || []).map((d) => "- **" + d.points + "** " + d.reason).join("\n") + "\n", "text/markdown");
+};
+
+function saveHistory(report) {
+  try {
+    let h = JSON.parse(localStorage.getItem("tg-history") || "[]");
+    h = h.filter((x) => x.mint !== report.mint);
+    h.unshift({ symbol: report.symbol, mint: report.mint, score: report.score, verdict: report.verdict, live: !!report.live });
+    localStorage.setItem("tg-history", JSON.stringify(h.slice(0, 8)));
+  } catch (e) {}
+  renderHistory();
+}
+function renderHistory() {
+  const box = $("history-chips"); if (!box) return;
+  let h = [];
+  try { h = JSON.parse(localStorage.getItem("tg-history") || "[]"); } catch (e) {}
+  if (!h.length) return;
+  box.innerHTML = "";
+  h.forEach((x) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip-btn";
+    b.textContent = x.symbol + " " + x.score;
+    b.title = x.verdict + " · " + x.mint;
+    b.onclick = () => { $("mint-input").value = x.mint; vet({ mint: x.mint, live: x.live }); };
+    box.appendChild(b);
+  });
+}
+
+(function initTools() {
+  const chips = $("example-chips");
+  if (chips && SNAPSHOT) {
+    SNAPSHOT.tokens.forEach((t) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip-btn"; b.textContent = t.symbol;
+      b.onclick = () => { $("mint-input").value = t.symbol; vet({ symbol: t.symbol }); };
+      chips.appendChild(b);
+    });
+    const bonk = document.createElement("button");
+    bonk.type = "button"; bonk.className = "chip-btn"; bonk.textContent = "BONK (live)";
+    bonk.onclick = () => {
+      const mint = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
+      $("mint-input").value = mint; vet({ mint, live: true });
+    };
+    chips.appendChild(bonk);
+  }
+  const selA = $("compare-a"), selB = $("compare-b");
+  if (selA && SNAPSHOT) {
+    SNAPSHOT.tokens.forEach((t) => {
+      [selA, selB].forEach((sel) => {
+        const o = document.createElement("option");
+        o.value = t.mint; o.textContent = t.symbol + " (" + t.score + ")";
+        sel.appendChild(o);
+      });
+    });
+    const render = SNAPSHOT.tokens.find((t) => t.symbol === "RENDER");
+    const popcat = SNAPSHOT.tokens.find((t) => t.symbol === "POPCAT");
+    if (popcat) selA.value = popcat.mint;
+    if (render) selB.value = render.mint;
+    $("compare-btn").onclick = () => {
+      const a = SNAPSHOT.reports[selA.value], b = SNAPSHOT.reports[selB.value];
+      if (!a || !b) return;
+      const row = (label, x, y) => "<tr><th>" + label + "</th><td>" + x + "</td><td>" + y + "</td></tr>";
+      const pct = (v) => v == null ? "—" : Number(v).toFixed(1) + "%";
+      $("compare-out").innerHTML =
+        "<div class='table-wrap'><table class='compare-table'><thead><tr><th></th><th>" + esc(a.symbol) +
+        "</th><th>" + esc(b.symbol) + "</th></tr></thead><tbody>" +
+        row("Score", a.score + "/100 " + a.verdict, b.score + "/100 " + b.verdict) +
+        row("Top-10 holders", pct(a.evidence.top10pct), pct(b.evidence.top10pct)) +
+        row("Best LP locked", pct(a.evidence.lpLockedPct), pct(b.evidence.lpLockedPct)) +
+        row("RugCheck risk", a.evidence.riskScore + "/100", b.evidence.riskScore + "/100") +
+        row("Mint authority", a.evidence.mintAuthority ? "active" : "revoked", b.evidence.mintAuthority ? "active" : "revoked") +
+        row("Freeze authority", a.evidence.freezeAuthority ? "active" : "revoked", b.evidence.freezeAuthority ? "active" : "revoked") +
+        row("Deductions", (a.deductions || []).length, (b.deductions || []).length) +
+        "</tbody></table></div><p class='hint'>" +
+        (a.score === b.score ? "Dead heat on this snapshot." :
+          esc(a.score > b.score ? a.symbol : b.symbol) + " scores higher by " + Math.abs(a.score - b.score) + " points on the same rules.") + "</p>";
+    };
+  }
+  // Evidence filter + sort
+  const rows = () => Array.from(document.querySelectorAll("#evidence tbody tr"));
+  document.querySelectorAll("[data-filter]").forEach((btn) => {
+    btn.onclick = () => {
+      document.querySelectorAll("[data-filter]").forEach((x) => x.classList.toggle("active", x === btn));
+      rows().forEach((r) => {
+        const v = r.querySelector(".pill") ? r.querySelector(".pill").textContent.trim() : "";
+        r.style.display = btn.dataset.filter === "ALL" || v === btn.dataset.filter ? "" : "none";
+      });
+    };
+  });
+  let desc = true;
+  const sortBtn = $("sort-btn");
+  if (sortBtn) sortBtn.onclick = () => {
+    desc = !desc;
+    sortBtn.textContent = "Sort: score " + (desc ? "↓" : "↑");
+    const tbody = document.querySelector("#evidence tbody");
+    rows().sort((a, b) => {
+      const sa = Number(a.children[1].textContent), sb = Number(b.children[1].textContent);
+      return desc ? sb - sa : sa - sb;
+    }).forEach((r) => tbody.appendChild(r));
+  };
+  renderHistory();
+  // Live API status
+  const dot = $("api-dot"), txt = $("api-status-text");
+  if (dot && txt) {
+    const t0 = performance.now();
+    fetch(RUGCHECK + "/7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr/report/summary")
+      .then((r) => {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        dot.className = "api-dot ok";
+        txt.textContent = "Live RugCheck API reachable (" + Math.round(performance.now() - t0) + " ms) — paste any mint.";
+      })
+      .catch((e) => {
+        dot.className = "api-dot down";
+        txt.textContent = "Live API unreachable (" + e.message + ") — snapshot board still works.";
+      });
+  }
+})();
