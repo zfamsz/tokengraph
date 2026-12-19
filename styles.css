@@ -98,6 +98,57 @@ h3 { line-height: 1.25; }
 .muted { color: var(--muted); }
 .hidden { display: none !important; }
 
+/* Plain slide story: simple sticky panel, one idea per slide.
+   Deliberately plainer than a chart story — big shapes, few words. */
+.slide-layout { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: clamp(24px, 5vw, 56px); margin-top: 30px; align-items: start; }
+.slide-steps { margin: 0; padding: 0; list-style: none; }
+.slide-step { min-height: 62vh; display: flex; flex-direction: column; justify-content: center; padding: 28px 4px; border-top: 1px solid var(--line); opacity: 0.45; transition: opacity 0.35s ease; }
+.slide-step:last-child { border-bottom: 1px solid var(--line); }
+.slide-step.is-active { opacity: 1; }
+.slide-step span { color: var(--cyan); font: 800 0.85rem ui-monospace, monospace; }
+.slide-step h3 { margin: 10px 0 8px; font-size: clamp(1.45rem, 3vw, 2.1rem); letter-spacing: -0.03em; }
+.slide-step p { margin: 0; color: #34405a; font-size: 1.05rem; max-width: 34rem; }
+.slide-panel { position: sticky; top: 92px; margin: 0; padding: 64px 18px; background: #fff; border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); overflow: hidden; }
+.slide-panel svg { display: block; width: 100%; height: auto; }
+.slide-corner { position: absolute; max-width: 46%; padding: 10px 12px; background: rgba(255,250,240,0.94); border: 1px solid var(--line); border-radius: 14px; }
+.slide-corner span { display: block; color: var(--cyan); font: 700 0.68rem ui-monospace, monospace; letter-spacing: 0.1em; text-transform: uppercase; }
+.slide-corner strong { display: block; margin-top: 2px; font-size: 0.88rem; line-height: 1.3; }
+.slide-corner.top-left { top: 14px; left: 14px; }
+.slide-corner.top-right { top: 14px; right: 14px; text-align: right; }
+.slide-corner.bottom-left { bottom: 14px; left: 14px; }
+.slide-corner.bottom-right { bottom: 14px; right: 14px; text-align: right; }
+.slide-edges path { fill: none; stroke: #c3cad8; stroke-width: 3; stroke-linecap: round; transition: stroke 0.35s ease, opacity 0.35s ease; }
+.slide-nodes .part, .slide-nodes .part-label { transition: opacity 0.35s ease; }
+.slide-nodes text { fill: var(--ink); font-size: 16px; font-weight: 750; text-anchor: middle; }
+.slide-nodes .small { font-size: 12.5px; font-weight: 650; fill: var(--muted); }
+.slide-nodes .part-market rect { fill: #e0f2fe; stroke: #7dd3fc; stroke-width: 2; }
+.slide-nodes .wallet { fill: var(--amber); } .slide-nodes .pool { fill: var(--green); } .slide-nodes .other { fill: #7c3aed; }
+.slide-nodes .part-label { fill: #fff; font-size: 14px; }
+.slide-nodes .part-token { fill: var(--blue); stroke: #fff; stroke-width: 4; }
+.slide-nodes .token-word { fill: #fff; font-size: 21px; letter-spacing: 0.06em; }
+.slide-nodes .token-sub { fill: #dbeafe; font-size: 12.5px; }
+.slide-nodes .part-authority circle { fill: #fee2e2; stroke: var(--red); stroke-width: 3; }
+.slide-nodes .part-authority path { stroke: var(--red); stroke-width: 5; stroke-linecap: round; fill: none; }
+.slide-nodes .part-authority text { fill: var(--red); font-size: 13px; }
+.slide-nodes .part-verdict rect { fill: #fee2e2; stroke: #fca5a5; stroke-width: 2; }
+.slide-nodes .part-verdict text { fill: #991b1b; }
+.slide-nodes .part-run rect { fill: #111827; }
+.slide-nodes .part-run text { fill: #a5f3fc; font: 700 14.5px ui-monospace, monospace; }
+/* Each stage lights only its own idea; the rest stays quiet. */
+.slide-panel .part-market, .slide-panel .part-graph, .slide-panel .part-overlap,
+.slide-panel .part-authority { opacity: 0.16; }
+.slide-panel .part-verdict, .slide-panel .part-run { opacity: 0; }
+.slide-panel[data-stage="0"] .part-market,
+.slide-panel[data-stage="1"] .part-graph,
+.slide-panel[data-stage="2"] .part-overlap,
+.slide-panel[data-stage="2"] .part-graph,
+.slide-panel[data-stage="3"] .part-authority,
+.slide-panel[data-stage="4"] .part-verdict,
+.slide-panel[data-stage="5"] .part-run { opacity: 1; }
+.slide-panel[data-stage="1"] .edge-graph, .slide-panel[data-stage="2"] .edge-overlap { stroke: var(--amber); }
+.slide-panel[data-stage="3"] .edge-authority { stroke: var(--red); }
+.slide-panel[data-stage="4"] .part-market, .slide-panel[data-stage="5"] .part-market { opacity: 0.16; }
+
 .demo-panel, .run-panel { margin-top: clamp(48px, 8vw, 84px); padding: clamp(24px, 5vw, 44px); background: rgba(255,255,255,0.82); border: 1px solid var(--line); border-radius: 28px; box-shadow: var(--shadow); }
 .row { display: flex; gap: 10px; margin-top: 24px; }
 input[type="text"] { flex: 1; min-width: 0; padding: 13px 15px; border: 1px solid #aeb9cc; border-radius: 12px; font: inherit; background: #fff; }
@@ -158,6 +209,11 @@ footer { margin-top: 72px; padding: 26px 0 44px; border-top: 1px solid var(--lin
   .hero, .split { grid-template-columns: 1fr; }
   h1 { max-width: 12ch; }
   .steps { grid-template-columns: repeat(2, 1fr); }
+  .slide-layout { grid-template-columns: 1fr; }
+  .slide-panel { order: -1; top: 10px; padding: 58px 8px; z-index: 2; }
+  .slide-step { min-height: 58vh; }
+  .slide-corner { max-width: 49%; padding: 8px 10px; }
+  .slide-corner strong { font-size: 0.8rem; }
   .gallery { grid-template-columns: 1fr; }
   .gallery img { aspect-ratio: auto; max-height: 720px; }
 }

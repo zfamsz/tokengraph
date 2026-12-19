@@ -107,6 +107,73 @@
     <p class="hint">The stored RugCheck risk score and active mint/freeze authorities also deduct. Exact rules live in <code>vet.py</code>; exact Cypher lives in <code>queries.cypher</code>.</p>
   </section>
 
+  <section id="story" class="section slide-story" aria-labelledby="story-title">
+    <p class="eyebrow">The slide story</p>
+    <h2 id="story-title">Scroll it like six plain slides.</h2>
+    <p class="hint">One idea per slide. The panel changes as you go down; the words in its corners change with it.</p>
+
+    <div class="slide-layout">
+      <ol class="slide-steps">
+        <li class="slide-step is-active" data-stage="0" data-kicker="Slide 1 of 6" data-signal="Price and volume only" data-change="The chart stops being the whole answer" data-next="Ask who is connected">
+          <span>01</span><h3>Market numbers look fine</h3>
+          <p>A token can trade, trend, and still hide who controls the exit. Price says people are buying; it does not say who can sell first.</p>
+        </li>
+        <li class="slide-step" data-stage="1" data-kicker="Slide 2 of 6" data-signal="Wallets, pools, deployer" data-change="Rows become relationships" data-next="Follow the thickest paths">
+          <span>02</span><h3>Draw the relationship graph</h3>
+          <p>Put the token in the middle and connect its holder wallets, liquidity pools, and deployer path. The shape is the first warning system.</p>
+        </li>
+        <li class="slide-step" data-stage="2" data-kicker="Slide 3 of 6" data-signal="Shared big holders" data-change="Overlap becomes visible" data-next="Check who can change supply">
+          <span>03</span><h3>Holder overlap shows up</h3>
+          <p>When the same big wallets sit in two tokens, trouble can travel. BOME and RENDER share two big holders in this snapshot.</p>
+        </li>
+        <li class="slide-step" data-stage="3" data-kicker="Slide 4 of 6" data-signal="Mint and freeze authority" data-change="Permission becomes a deduction" data-next="Read the verdict with reasons">
+          <span>04</span><h3>Authority risk is not a footnote</h3>
+          <p>If mint or freeze authority is still active, someone kept a key. RENDER kept both, and its stored risk is 76/100.</p>
+        </li>
+        <li class="slide-step" data-stage="4" data-kicker="Slide 5 of 6" data-signal="Score with deductions" data-change="Evidence replaces a vibe" data-next="Run the same check yourself">
+          <span>05</span><h3>The verdict shows its work</h3>
+          <p>RENDER lands at 35/100, HIGH RISK. POPCAT reaches 90/100, SAFE. Same rules, different relationships, every deduction named.</p>
+        </li>
+        <li class="slide-step" data-stage="5" data-kicker="Slide 6 of 6" data-signal="Real Python command" data-change="The slide becomes a tool" data-next="Try the demo below">
+          <span>06</span><h3>Run it yourself</h3>
+          <p>The story ends with a command, not a claim: <code>python3 vet.py --symbol RENDER</code> reads the committed graph and prints the same verdict.</p>
+        </li>
+      </ol>
+
+      <figure class="slide-panel" id="slide-panel" data-stage="0" aria-label="Simple token relationship slide">
+        <div class="slide-corner top-left"><span>Stage</span><strong id="slide-kicker">Slide 1 of 6</strong></div>
+        <div class="slide-corner top-right"><span>Signal</span><strong id="slide-signal">Price and volume only</strong></div>
+        <svg viewBox="0 0 520 360" role="img" aria-labelledby="slide-svg-title slide-svg-desc">
+          <title id="slide-svg-title">Plain slide illustration of a token relationship graph</title>
+          <desc id="slide-svg-desc">A token connected to holder wallets, another token through shared holders, an authority key, a verdict badge, and a terminal command. Different parts light up as the slides scroll.</desc>
+          <g class="slide-edges" aria-hidden="true">
+            <path class="edge-graph" d="M260 180 L120 92"></path>
+            <path class="edge-graph" d="M260 180 L112 268"></path>
+            <path class="edge-graph" d="M260 180 L408 268"></path>
+            <path class="edge-overlap" d="M120 92 Q260 20 400 92"></path>
+            <path class="edge-overlap" d="M400 92 L260 180"></path>
+            <path class="edge-authority" d="M260 180 L430 180"></path>
+          </g>
+          <g class="slide-nodes" aria-hidden="true">
+            <g class="part part-market"><rect x="178" y="42" width="164" height="54" rx="14"></rect><text x="260" y="66">price up</text><text class="small" x="260" y="86">volume looks fine</text></g>
+            <circle class="part part-graph wallet" cx="120" cy="92" r="34"></circle><text class="part-label part-graph" x="120" y="97">wallet</text>
+            <circle class="part part-graph wallet" cx="112" cy="268" r="34"></circle><text class="part-label part-graph" x="112" y="273">holder</text>
+            <circle class="part part-graph pool" cx="408" cy="268" r="34"></circle><text class="part-label part-graph" x="408" y="273">pool</text>
+            <circle class="part part-overlap other" cx="400" cy="92" r="38"></circle><text class="part-label part-overlap" x="400" y="88">other</text><text class="part-label small part-overlap" x="400" y="106">token</text>
+            <g class="part part-authority"><circle cx="446" cy="180" r="24"></circle><path d="M432 180 h-34 M446 166 v28"></path><text x="446" y="222">key kept</text></g>
+            <circle class="part part-token" cx="260" cy="180" r="54"></circle>
+            <text class="token-word" x="260" y="174">TOKEN</text>
+            <text class="token-sub" x="260" y="196">who is around it?</text>
+            <g class="part part-verdict"><rect x="176" y="286" width="168" height="48" rx="24"></rect><text x="260" y="307">35 / 100</text><text class="small" x="260" y="325">HIGH RISK, reasons shown</text></g>
+            <g class="part part-run"><rect x="128" y="292" width="264" height="46" rx="12"></rect><text x="260" y="320">python3 vet.py --symbol RENDER</text></g>
+          </g>
+        </svg>
+        <div class="slide-corner bottom-left"><span>What changes</span><strong id="slide-change">The chart stops being the whole answer</strong></div>
+        <div class="slide-corner bottom-right"><span>Next check</span><strong id="slide-next">Ask who is connected</strong></div>
+      </figure>
+    </div>
+  </section>
+
   <section id="demo" class="section demo-panel" aria-labelledby="demo-title">
     <p class="eyebrow">Interactive snapshot</p>
     <h2 id="demo-title">Pick a token. See why it scored that way.</h2>
