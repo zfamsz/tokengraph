@@ -152,13 +152,13 @@
   </section>
 
   <section id="demo" class="section demo-panel" aria-labelledby="demo-title">
-    <p class="eyebrow">Interactive snapshot</p>
+    <p class="eyebrow">Live vetting + snapshot board</p>
     <h2 id="demo-title">Pick a token. See why it scored that way.</h2>
-    <p class="hint">This page carries a snapshot generated from the committed Relate store. It works from a plain file open; no account, API key, or server is needed for these six tokens.</p>
+    <p class="hint">Paste any Solana mint to vet it live from the public RugCheck report — no account or API key. The six-token board below is the committed snapshot fallback if the live API is unreachable.</p>
 
     <div class="row">
       <label class="sr-only" for="mint-input">Mint address or token symbol</label>
-      <input id="mint-input" type="text" placeholder="Paste a mint address, or a symbol like RENDER…" autocomplete="off">
+      <input id="mint-input" type="text" placeholder="Paste any Solana mint for a live check, or a symbol like RENDER…" autocomplete="off">
       <button id="vet-btn" type="button">Vet token</button>
     </div>
     <div id="verdict" class="hidden" aria-live="polite"></div>
@@ -249,6 +249,6 @@
 </footer>
 
 <script src="data/snapshot.js"></script>
-<script src="app.js?v=20261219-renderonce"></script>
+<script src="app.js?v=20261219-live1"></script>
 </body>
 </html>
