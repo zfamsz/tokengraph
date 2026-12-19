@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="TokenGraph vets Solana tokens from their relationship graph: deployer history, holder concentration, shared holders, and liquidity locks.">
 <title>TokenGraph — Vet Solana tokens from their relationship graph</title>
-<link rel="stylesheet" href="styles.css?v=20261219-gallery2">
+<link rel="stylesheet" href="styles.css?v=20261219-renderclick">
 </head>
 <body>
 <a class="skip-link" href="#demo">Skip to the demo</a>
@@ -198,8 +198,11 @@
     <h3 class="gallery-title">Recorded demo frames</h3>
     <p class="hint">Still frames from the recorded demo. The six slides are above, before the interactive demo.</p>
     <div class="gallery" aria-label="Recorded demo frames">
-      <figure>
-        <img src="demo/v2-frame-02.jpg" alt="Recorded TokenGraph demo showing RENDER at 35 out of 100, HIGH RISK, with its deductions" loading="lazy" width="540" height="993">
+      <figure class="frame-render">
+        <a class="frame-link" href="#demo" data-vet-symbol="RENDER" aria-label="Open RENDER in the interactive demo">
+          <img src="demo/v2-frame-02.jpg" alt="Recorded TokenGraph demo showing RENDER at 35 out of 100, HIGH RISK, with its deductions" loading="lazy" width="540" height="993">
+          <span class="frame-badge">Tap to open RENDER in the demo &#8594;</span>
+        </a>
         <figcaption><strong>Verdict first.</strong> RENDER lands at 35/100, with each deduction named.</figcaption>
       </figure>
       <figure>
@@ -252,6 +255,6 @@
 </footer>
 
 <script src="data/snapshot.js"></script>
-<script src="app.js?v=20261219-gallery2"></script>
+<script src="app.js?v=20261219-renderclick"></script>
 </body>
 </html>
