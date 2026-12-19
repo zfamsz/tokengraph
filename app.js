@@ -1,10 +1,11 @@
-/* TokenGraph demo UI.
-   Two data paths, same rendering:
-   - Live: serve.py — GET /api/tokens, POST /api/vet, GET /api/graph.
-   - Static: the embedded snapshot (data/snapshot.js, generated from the
-     Relate graph store by build_snapshot.py). Used when no server is
-     reachable — e.g. the GitHub Pages demo or a plain file:// open.
-   No API keys, no external requests. */
+/* TokenGraph UI. Three data paths, same rendering:
+   - Live mint: paste any Solana mint and the browser fetches the public
+     RugCheck report (no API key, CORS open) and scores it with the same
+     deduction rules as vet.py. Deployer/cluster history needs the graph
+     store, so live reports say so instead of inventing it.
+   - Local server: serve.py — GET /api/tokens, POST /api/vet, GET /api/graph.
+   - Snapshot: the embedded six-token snapshot, the honest fallback when
+     the live API is unreachable. */
 "use strict";
 
 const $ = (id) => document.getElementById(id);
@@ -167,10 +168,106 @@ function drawGraph(graph, centerMint) {
   $("graph-wrap").classList.remove("hidden");
 }
 
+
+const RUGCHECK = "https://api.rugcheck.xyz/v1/tokens";
+
+function liveReport(mint, report, summary) {
+  const meta = report.tokenMeta || {};
+  const info = report.token || {};
+  const holders = (report.topHolders || []).slice(0, 10);
+  const top10pct = holders.length
+    ? holders.reduce((sum, h) => sum + (Number(h.pct) || 0), 0) : null;
+  const pools = (report.markets || []).map((m) => ({
+    pool: m.pubkey, dex: (m.marketType || "pool").toLowerCase(),
+    lpLockedPct: m.lp && m.lp.lpLockedPct != null ? Number(m.lp.lpLockedPct) : null,
+  })).filter((x) => x.pool);
+  const lockedValues = pools.map((x) => x.lpLockedPct).filter((x) => x != null);
+  const lpLockedPct = lockedValues.length ? Math.max(...lockedValues) : null;
+  const risk = Number(summary.score_normalised != null
+    ? summary.score_normalised : (report.score_normalised || 0));
+  const deductions = [];
+  if (top10pct == null) deductions.push({ reason: "No holder data from live report", points: -10 });
+  else if (top10pct > 70) deductions.push({ reason: "Top 10 holders control " + top10pct.toFixed(1) + "% of supply", points: -30 });
+  else if (top10pct > 50) deductions.push({ reason: "Top 10 holders control " + top10pct.toFixed(1) + "% of supply", points: -20 });
+  else if (top10pct > 30) deductions.push({ reason: "Top 10 holders control " + top10pct.toFixed(1) + "% of supply", points: -10 });
+  if (lpLockedPct == null) deductions.push({ reason: "No liquidity pool data in live report", points: -10 });
+  else if (lpLockedPct >= 90) {}
+  else if (lpLockedPct >= 50) deductions.push({ reason: "Only " + lpLockedPct.toFixed(1) + "% of LP locked", points: -10 });
+  else if (lpLockedPct > 0) deductions.push({ reason: "Only " + lpLockedPct.toFixed(1) + "% of LP locked", points: -20 });
+  else deductions.push({ reason: "Liquidity NOT locked", points: -25 });
+  if (risk > 0) deductions.push({ reason: "RugCheck risk score " + risk.toFixed(0) + "/100", points: -Math.round(Math.min(20, risk * 0.2) * 10) / 10 });
+  if (info.mintAuthority) deductions.push({ reason: "Mint authority still active — supply can be inflated", points: -20 });
+  if (info.freezeAuthority) deductions.push({ reason: "Freeze authority still active — holders can be frozen", points: -10 });
+  const score = Math.max(0, Math.min(100, Math.round(100 + deductions.reduce((a, d) => a + d.points, 0))));
+  const verdict = score >= 70 ? "SAFE" : score >= 45 ? "CAUTION" : "HIGH RISK";
+  const nodes = [{ id: mint, label: meta.symbol || report.symbol || mint.slice(0, 8), type: "token", riskScore: risk }];
+  const edges = [];
+  holders.slice(0, 6).forEach((h) => {
+    const id = h.owner || h.address; if (!id) return;
+    nodes.push({ id, label: id.slice(0, 8), type: "wallet", pct: Number(h.pct) || 0 });
+    edges.push({ from: id, to: mint, label: "HOLDS" });
+  });
+  pools.slice(0, 3).forEach((x) => {
+    nodes.push({ id: x.pool, label: x.dex, type: "pool", lpLockedPct: x.lpLockedPct });
+    edges.push({ from: x.pool, to: mint, label: "POOL_FOR" });
+  });
+  return {
+    report: {
+      mint, symbol: meta.symbol || report.symbol || "UNKNOWN",
+      name: meta.name || meta.symbol || "", score, verdict, deductions, live: true,
+      evidence: {
+        deployer_tokens: [], cluster_wallets: [], pools, top10pct,
+        lpLockedPct, riskScore: risk,
+        mintAuthority: info.mintAuthority || null,
+        freezeAuthority: info.freezeAuthority || null,
+      },
+    },
+    graph: { nodes, edges },
+  };
+}
+
+async function vetLive(mint) {
+  const [reportRes, summaryRes] = await Promise.all([
+    fetch(RUGCHECK + "/" + encodeURIComponent(mint) + "/report"),
+    fetch(RUGCHECK + "/" + encodeURIComponent(mint) + "/report/summary"),
+  ]);
+  if (!reportRes.ok) throw new Error("RugCheck HTTP " + reportRes.status);
+  const report = await reportRes.json();
+  const summary = summaryRes.ok ? await summaryRes.json() : {};
+  const out = liveReport(mint, report, summary);
+  renderVerdict(out.report);
+  drawGraph(out.graph, mint);
+  const note = document.createElement("p");
+  note.className = "hint";
+  note.textContent = "Live report fetched just now from the public RugCheck API. " +
+    "Deployer and shared-holder history need the graph store, so they are not scored here.";
+  $("verdict").appendChild(note);
+}
+
 async function vet(payload) {
   const btn = $("vet-btn");
   btn.disabled = true;
   btn.textContent = "Vetting…";
+  if (payload.mint && payload.live) {
+    try { await vetLive(payload.mint); }
+    catch (e) {
+      const report = snapshotReport(payload);
+      if (report) {
+        renderVerdict(report);
+        const graph = SNAPSHOT.graphs && SNAPSHOT.graphs[report.mint];
+        if (graph) drawGraph(graph, report.mint);
+        const note = document.createElement("p");
+        note.className = "hint";
+        note.textContent = "Live API unreachable (" + e.message + ") — showing the committed snapshot instead.";
+        $("verdict").appendChild(note);
+      } else {
+        $("verdict").innerHTML = "<p>Live API unreachable (" + esc(e.message) +
+          ") and this mint is not in the snapshot. Try again, or pick a token from the board.</p>";
+        $("verdict").classList.remove("hidden");
+      }
+    } finally { btn.disabled = false; btn.textContent = "Vet token"; }
+    return;
+  }
   try {
     const res = await fetch("/api/vet", {
       method: "POST",
@@ -219,7 +316,7 @@ $("vet-btn").addEventListener("click", () => {
   const value = $("mint-input").value.trim();
   if (!value) return;
   // A 32-44 char base58 string is a mint; anything shorter is a symbol.
-  if (/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value)) vet({ mint: value });
+  if (/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value)) vet({ mint: value, live: true });
   else vet({ symbol: value.toUpperCase() });
 });
 $("mint-input").addEventListener("keydown", (e) => {
