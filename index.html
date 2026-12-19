@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="TokenGraph vets Solana tokens from their relationship graph: deployer history, holder concentration, shared holders, and liquidity locks.">
 <title>TokenGraph — Vet Solana tokens from their relationship graph</title>
-<link rel="stylesheet" href="styles.css?v=20261219-renderonce">
+<link rel="stylesheet" href="styles.css?v=20261219-slides-visible">
 </head>
 <body>
 <a class="skip-link" href="#demo">Skip to the demo</a>
@@ -13,6 +13,7 @@
 <header class="site-header">
   <a class="brand" href="#top" aria-label="TokenGraph home"><span class="brand-mark" aria-hidden="true"></span>TokenGraph</a>
   <nav aria-label="Page sections">
+    <a href="#story">Slides</a>
     <a href="#problem">Problem</a>
     <a href="#how">How it works</a>
     <a href="#demo">Demo</a>
@@ -28,7 +29,8 @@
       <h1 id="hero-title">Market numbers can look fine. Relationships tell on a token.</h1>
       <p class="lede">TokenGraph follows the wallets, pools, and shared holders around a token, then turns four graph questions into one score with every deduction shown.</p>
       <div class="hero-actions">
-        <a class="button primary" href="#demo">Try the snapshot demo</a>
+        <a class="button primary" href="#story">Scroll the six slides ↓</a>
+        <a class="button secondary" href="#demo">Try the live demo</a>
         <a class="button secondary" href="#run">Run the Python</a>
       </div>
       <p class="badges"><span id="mode-badge" class="badge">SNAPSHOT DEMO</span><span class="badge">No install for this page</span><span class="badge">Powered by Relate</span></p>
@@ -83,34 +85,11 @@
     <div><strong>4</strong><span>graph queries</span></div>
   </section>
 
-  <section id="problem" class="section split">
-    <div>
-      <p class="eyebrow">The problem</p>
-      <h2>A clean chart can hide a crowded exit.</h2>
-    </div>
-    <div class="prose">
-      <p>A new token can show liquidity and volume while a few wallets control most of the supply, the same holders sit across several launches, or the mint authority can still inflate supply.</p>
-      <p>Those are relationship facts. TokenGraph stores them as a graph, queries the paths, and shows the evidence behind each deduction instead of asking you to trust a single risk number.</p>
-    </div>
-  </section>
-
-  <section id="how" class="section">
-    <p class="eyebrow">How it works</p>
-    <h2>Four questions. One visible score.</h2>
-    <ol class="steps">
-      <li><span>01</span><h3>Deployer history</h3><p>Which other tokens did this deployer launch, and how risky were they?</p></li>
-      <li><span>02</span><h3>Holder concentration</h3><p>What share of supply do the ten largest holders control?</p></li>
-      <li><span>03</span><h3>Shared-holder cluster</h3><p>Which wallets hold more than 5% here and more than 5% in another token?</p></li>
-      <li><span>04</span><h3>Liquidity lock</h3><p>Is the best pool in the graph locked, and by how much?</p></li>
-    </ol>
-    <p class="score-line"><strong>≥70 SAFE</strong><span>45–69 CAUTION</span><span>&lt;45 HIGH RISK</span></p>
-    <p class="hint">The stored RugCheck risk score and active mint/freeze authorities also deduct. Exact rules live in <code>vet.py</code>; exact Cypher lives in <code>queries.cypher</code>.</p>
-  </section>
 
   <section id="story" class="section slide-story" aria-labelledby="story-title">
     <p class="eyebrow">The slide story</p>
-    <h2 id="story-title">Six plain slides, one after another.</h2>
-    <p class="hint">Scroll down naturally. Each slide carries its own picture and its own explanation; nothing sticks to the screen.</p>
+    <h2 id="story-title">Scroll: six big slides tell the whole story.</h2>
+    <p class="hint">Start here. One big picture per slide, corners explain what changes, scroll naturally — nothing sticks, nothing hides.</p>
     <div class="karto-slides">
       <article class="karto-slide">
         <div class="slide-corners top"><div><span>Stage</span><strong>Slide 1 of 6</strong></div><div><span>Signal</span><strong>Price and volume only</strong></div></div>
@@ -150,6 +129,31 @@
       </article>
     </div>
   </section>
+
+  <section id="problem" class="section split">
+    <div>
+      <p class="eyebrow">The problem</p>
+      <h2>A clean chart can hide a crowded exit.</h2>
+    </div>
+    <div class="prose">
+      <p>A new token can show liquidity and volume while a few wallets control most of the supply, the same holders sit across several launches, or the mint authority can still inflate supply.</p>
+      <p>Those are relationship facts. TokenGraph stores them as a graph, queries the paths, and shows the evidence behind each deduction instead of asking you to trust a single risk number.</p>
+    </div>
+  </section>
+
+  <section id="how" class="section">
+    <p class="eyebrow">How it works</p>
+    <h2>Four questions. One visible score.</h2>
+    <ol class="steps">
+      <li><span>01</span><h3>Deployer history</h3><p>Which other tokens did this deployer launch, and how risky were they?</p></li>
+      <li><span>02</span><h3>Holder concentration</h3><p>What share of supply do the ten largest holders control?</p></li>
+      <li><span>03</span><h3>Shared-holder cluster</h3><p>Which wallets hold more than 5% here and more than 5% in another token?</p></li>
+      <li><span>04</span><h3>Liquidity lock</h3><p>Is the best pool in the graph locked, and by how much?</p></li>
+    </ol>
+    <p class="score-line"><strong>≥70 SAFE</strong><span>45–69 CAUTION</span><span>&lt;45 HIGH RISK</span></p>
+    <p class="hint">The stored RugCheck risk score and active mint/freeze authorities also deduct. Exact rules live in <code>vet.py</code>; exact Cypher lives in <code>queries.cypher</code>.</p>
+  </section>
+
 
   <section id="demo" class="section demo-panel" aria-labelledby="demo-title">
     <p class="eyebrow">Live vetting + snapshot board</p>
@@ -197,7 +201,7 @@
     <p class="hint">Sources and anomalies are documented in <code>data/PROVENANCE.md</code>. The store holds 55 HOLDS, 18 POOL_FOR, 5 PROVIDES_LIQUIDITY, and 2 SHARES_HOLDER_WITH edges.</p>
 
     <h3 class="gallery-title">Recorded demo frames</h3>
-    <p class="hint">Still frames from the recorded demo. The six slides are above, before the interactive demo.</p>
+    <p class="hint">Still frames from the recorded demo. The six slides are right after the hero, before the interactive demo.</p>
     <div class="gallery" aria-label="Recorded demo frames">
       <figure>
         <img src="demo/v2-frame-03.jpg" alt="Recorded TokenGraph demo showing the query log and six-token verdict board" loading="lazy" width="540" height="993">
@@ -249,6 +253,6 @@
 </footer>
 
 <script src="data/snapshot.js"></script>
-<script src="app.js?v=20261219-live1"></script>
+<script src="app.js?v=20261219-slides-visible"></script>
 </body>
 </html>

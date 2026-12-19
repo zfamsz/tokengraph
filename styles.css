@@ -242,3 +242,20 @@ footer { margin-top: 72px; padding: 26px 0 44px; border-top: 1px solid var(--lin
 .render-row { cursor: pointer; }
 .render-row:hover td, .render-row:focus-visible td { background: #eff6ff; }
 .render-row:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+
+/* Slides must be unmissable: bold colour blocks right after hero */
+.slide-story{padding-top:clamp(28px,5vw,52px)}
+.slide-story>h2{font-size:clamp(2rem,6vw,3.4rem);line-height:1.02}
+.karto-slide{border:3px solid #111827;border-radius:32px;box-shadow:10px 12px 0 #111827;padding:clamp(20px,4vw,42px)}
+.karto-slide:nth-child(1){background:linear-gradient(145deg,#fef3c7,#fde68a)}
+.karto-slide:nth-child(2){background:linear-gradient(145deg,#cffafe,#a5f3fc)}
+.karto-slide:nth-child(3){background:linear-gradient(145deg,#ede9fe,#ddd6fe)}
+.karto-slide:nth-child(4){background:linear-gradient(145deg,#ffe4e6,#fecdd3)}
+.karto-slide:nth-child(5){background:linear-gradient(145deg,#dcfce7,#bbf7d0)}
+.karto-slide:nth-child(6){background:linear-gradient(145deg,#dbeafe,#bfdbfe)}
+.karto-slide svg{background:rgba(255,255,255,.82);border:2px solid #111827;border-radius:24px;padding:10px;box-sizing:border-box}
+.slide-corners>div{background:#111827;border-color:#111827;color:#fff;box-shadow:4px 4px 0 rgba(17,24,39,.25)}
+.slide-corners span{color:#67e8f9}
+.karto-slide h3{font-size:clamp(1.8rem,5vw,2.6rem)}
+.slide-num{display:inline-block;background:#111827;color:#fff;padding:6px 12px;border-radius:999px}
+@media(max-width:640px){.karto-slide{box-shadow:6px 8px 0 #111827}.slide-corners{gap:8px}.slide-corners>div{padding:8px}}
