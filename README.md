@@ -14,7 +14,7 @@ Built for the [Relate by Neo4j Hackathon](https://relate.devpost.com/). Author: 
 
 **Fastest demo:** [zfamsz.github.io/tokengraph](https://zfamsz.github.io/tokengraph/)
 
-Or clone the repo and open `index.html`. The static page carries a snapshot generated from the committed graph store, so the verdict board, reports, query log, and relationship graph work without a server, account, or API key.
+Paste any Solana mint on that page to vet it **live**: the browser fetches the public RugCheck report (no account or API key) and scores it with the same deduction rules as `vet.py`. Deployer and shared-holder history need the graph store, so live reports say so instead of inventing it. The six-token board is the committed snapshot fallback when the live API is unreachable.
 
 Select **RENDER** for a 35/100 HIGH RISK report, then compare **POPCAT** at 90/100 SAFE.
 
