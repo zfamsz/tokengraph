@@ -1,139 +1,172 @@
 # TokenGraph
 
-An agent that vets new Solana tokens from their **relationship graph** — not just market numbers.
+**Market numbers can look fine. Relationships tell on a token.**
 
-Paste a mint address. TokenGraph runs four Cypher queries against a [Relate](https://relatedb.ai) graph store (tokens, wallets, liquidity pools) and scores the token 0–100: **≥70 SAFE, 45–69 CAUTION, <45 HIGH RISK**. Every deduction is shown with the graph evidence behind it.
+TokenGraph vets Solana tokens from their relationship graph: deployer history, top-holder concentration, shared-holder clusters, and liquidity locks. Four Cypher queries run against a [Relate](https://relatedb.ai) graph store, and every deduction behind the 0–100 score is shown.
 
-Built for the [Relate by Neo4j Hackathon](https://relate.devpost.com/) (submit by 12 Dec 2026). Author: **zfamsz**. License: MIT.
+- **≥70 SAFE**
+- **45–69 CAUTION**
+- **<45 HIGH RISK**
 
-## Demo
+Built for the [Relate by Neo4j Hackathon](https://relate.devpost.com/). Author: **zfamsz**. License: MIT.
 
-**Static demo (no server needed):** open `index.html` — or the GitHub Pages link once deployed. The page ships with an embedded snapshot (`data/snapshot.js`, generated from the graph store), so the board, verdicts, agent log, and relationship graph all work from a plain file open.
+## Try it first
 
-**Local server (live vetting of the committed graph):**
+**Fastest demo:** [zfamsz.github.io/tokengraph](https://zfamsz.github.io/tokengraph/)
+
+Or clone the repo and open `index.html`. The static page carries a snapshot generated from the committed graph store, so the verdict board, reports, query log, and relationship graph work without a server, account, or API key.
+
+Select **RENDER** for a 35/100 HIGH RISK report, then compare **POPCAT** at 90/100 SAFE.
+
+## Judge paths
+
+See [`JUDGES.md`](JUDGES.md) for the short version.
+
+| Time | Path |
+|---|---|
+| **1 minute** | Open the demo, select RENDER, then POPCAT. Read the deductions and graph. |
+| **5 minutes** | Run the offline tests below; read `queries.cypher` and `data/PROVENANCE.md`. |
+| **15 minutes** | Install Relate, run `vet.py`, serve the live local demo, and inspect the scoring/server code. |
+
+## Run the checks
+
+These commands are real and offline. They do not open or change `data/graph.rl`:
 
 ```bash
-# 1. Install Relate (Linux x86_64; see INSTALL below for verification)
-curl -fsSL https://relatedb.ai/install.sh | sh
-pip install --user relate-db
-
-# 2. The store is committed — data/graph.rl is ready to query.
-#    To rebuild it from the seed:
-relate -d data/graph.rl < data/seed.cypher
-
-# 3. Serve the demo
-python3 serve.py --port 8000
-# open http://127.0.0.1:8000/
+python3 -m unittest discover -s tests -v
+python3 -m py_compile vet.py serve.py collector.py build_snapshot.py tests/test_snapshot.py
+node --check app.js
+node --check data/snapshot.js
 ```
 
-Vet from the command line:
+The smoke tests lock the six snapshot scores and verdicts, recalculate each score from its deductions, check board/report/graph agreement, and verify the landing page hooks, copyable commands, lazy demo gallery, mobile rules, and reduced-motion handling.
+
+## Run the live graph path
+
+Install Relate and its Python package first. The original build verified the release checksum and signature before use; follow the current Relate installation instructions for your platform, then install the Python package:
+
+```bash
+pip install --user relate-db
+```
+
+Vet a token from the committed store:
 
 ```bash
 python3 vet.py --symbol RENDER
 python3 vet.py rndrizKT3MK1iimdxRdWabcF7Zg7AR5T4nud4EkHBof --json
 ```
 
-Ask the graph directly (any agent can do this via MCP — see below):
+Serve the demo against the same store:
+
+```bash
+python3 serve.py --port 8000
+# open http://127.0.0.1:8000/
+```
+
+Ask the graph directly:
 
 ```bash
 relate -d data/graph.rl 'MATCH (t:Token) RETURN t.symbol, t.riskScore ORDER BY t.symbol'
 ```
 
+The store is single-process. Stop `serve.py` before running `vet.py`, `build_snapshot.py`, or an MCP session against the same file, and vice versa.
+
 ## How the score is made
 
-Start at 100, deduct. All evidence comes from Cypher queries in `queries.cypher` — see that file for the exact queries.
+Start at 100 and deduct. Evidence comes from the queries in [`queries.cypher`](queries.cypher); rules live in [`vet.py`](vet.py).
 
 | Rule | Deduction |
 |---|---|
 | Liquidity lock ≥90% / 50–89% / 1–49% / 0% / no pool data | 0 / −10 / −20 / −25 / −10 |
 | Top-10 holders ≤30% / 31–50% / 51–70% / >70% of supply | 0 / −10 / −20 / −30 |
 | Deployer launched another token, risk ≥70 (cap −30) / 45–69 (cap −10) | −15 / −5 each |
-| Each wallet holding >5% here AND >5% in another token (cap −15) | −5 each |
+| Each wallet holding >5% here and >5% in another token (cap −15) | −5 each |
 | RugCheck risk score stored on the token node | −score × 0.2 (cap −20) |
-| Mint authority still active (supply can be inflated) | −20 |
-| Freeze authority still active (holders can be frozen) | −10 |
+| Mint authority still active | −20 |
+| Freeze authority still active | −10 |
 
-The LP rule uses the best-locked pool in the graph; the top-10 rule uses the top 10 holder wallets by share.
+The LP rule uses the best-locked pool in the graph. The holder rule uses the ten largest holder wallets by share.
 
-## Snapshot data (3 Dec 2026)
+## Snapshot evidence
 
-Six real Solana tokens, fetched from the RugCheck API + Solana public RPC. No dummy data. Full provenance (sources, per-token notes, anomalies) is in `data/PROVENANCE.md`; raw RugCheck reports are kept in `data/raw/` (not committed — see `.gitignore`).
+Six real Solana tokens fetched on 3 December 2026 from the RugCheck API and Solana public RPC. Full provenance, anomalies, and missing fields are documented in [`data/PROVENANCE.md`](data/PROVENANCE.md).
 
 | Token | Score | Verdict | Main drivers |
-|---|---|---|---|
-| POPCAT | 90 | SAFE | Clean RugCheck (1/100), authorities revoked |
-| PYTH | 89 | SAFE | RugCheck 7/100, authorities revoked |
-| BOME | 62 | CAUTION | Top-10 68.6%, 2 shared big holders with RENDER |
-| RAY | 59 | CAUTION | Top-10 77.8% |
-| ORCA | 46 | CAUTION | Mint authority still active (−20) |
-| RENDER | 35 | HIGH RISK | Mint + freeze authority active, RugCheck 76/100 |
+|---|---:|---|---|
+| POPCAT | 90 | SAFE | Clean RugCheck score, authorities revoked |
+| PYTH | 89 | SAFE | Low stored risk, authorities revoked |
+| BOME | 62 | CAUTION | Top 10 hold 68.6%; two shared big holders with RENDER |
+| RAY | 59 | CAUTION | Top 10 hold 77.8% |
+| ORCA | 46 | CAUTION | Mint authority active, moderate holder spread |
+| RENDER | 35 | HIGH RISK | Mint and freeze authorities active; stored risk 76/100 |
 
 The store holds 6 tokens, 52 wallets, 18 pools, 55 HOLDS, 18 POOL_FOR, 5 PROVIDES_LIQUIDITY, and 2 SHARES_HOLDER_WITH edges.
 
-**Honesty notes — read before trusting any score:**
+## Honest limits
 
-- **No deployer data in this snapshot.** RugCheck returns `creator: null` for all six tokens, so the graph has no `DEPLOYED_BY` edges. The deployer query exists and runs — it just finds nothing here. Inventing a deployer would be fabrication; the gap is documented, not hidden. Live-collected new tokens may carry a creator.
-- **ORCA scores 46, not HIGH RISK, on purpose.** Its mint authority is active by design (a DEX governance token with ongoing emissions) — the graph still deducts the full −20 for it, but its holder spread is moderate. A generic risk score would call it high-risk; the graph says: flagged, but not damning. Judge the reasoning, not just the number.
-- **LP lock uses the best-locked pool.** A token can have one fully locked pool and one unlocked pool; the score takes the best. The full pool list is in the graph if you want the stricter view.
-- **A high score is not a safety guarantee.** It means the relationships look healthy. New tokens can have thin graphs. Always do your own research.
+- **No deployer data in this snapshot.** RugCheck returned `creator: null` for all six tokens, so the graph has no `DEPLOYED_BY` edges. The deployer query exists and runs; it finds nothing here. Inventing a deployer would be fabrication.
+- **ORCA scores 46 on purpose.** Its mint authority is active by design, and TokenGraph still applies the full −20. The moderate holder spread keeps it in CAUTION rather than HIGH RISK.
+- **LP lock uses the best-locked pool.** A token can have both locked and unlocked pools; inspect the full pool list for the stricter view.
+- **SAFE is not a safety guarantee.** It means the relationships in the snapshot look healthy. New or thin graphs deserve extra suspicion.
 
-## Refresh the snapshot (live mode)
+## Refresh the snapshot
+
+Live collection is separate from the committed demo:
 
 ```bash
-# Collect fresh real data for any mints (RugCheck + Solana RPC, no key)
 python3 collector.py --mints <MINT> [<MINT> ...]
-# Rebuild the store and the static snapshot (stop serve.py first —
-# the store can only be opened by one process at a time)
 relate -d data/graph.rl < data/seed.cypher
 python3 build_snapshot.py
 ```
 
-`collector.py` is standard library only. It skips tokens RugCheck cannot report on (never fakes them), records the RPC confirmation of each supply, and appends a dated run block to `data/PROVENANCE.md`. Set `SOLANA_RPC_URL` to use your own RPC endpoint first. `getTokenLargestAccounts` fails on every public RPC tried, so top holders come from RugCheck only — documented in `data/PROVENANCE.md`.
+Stop `serve.py` first. `collector.py` uses only the Python standard library, skips tokens RugCheck cannot report on, records supply confirmation, and appends provenance notes. Set `SOLANA_RPC_URL` to prefer your own RPC endpoint.
 
-## MCP — let an agent query the graph
+## MCP
 
-`.mcp.json` exposes the store read-only over MCP (stdio):
+`.mcp.json` exposes the store read-only over MCP stdio:
 
 ```bash
 relate serve --mcp stdio --database data/graph.rl --read-only
-# or: claude mcp add tokengraph -- relate serve --mcp stdio --database data/graph.rl --read-only
 ```
 
-An agent connected this way can run the four signature queries itself. The store is single-process: stop `serve.py` (and any `vet.py`/`build_snapshot.py` run) before opening it over MCP, and vice versa.
+An MCP client can then run the graph queries itself. Respect the single-process store limit above.
+
+## CI and dependency updates
+
+GitHub Actions runs the offline Python compile checks, snapshot smoke tests, and JavaScript syntax checks on pushes and pull requests. It does not need network access to token data and does not modify the graph store.
+
+Dependabot watches the GitHub Actions versions weekly. There is no pip manifest to watch: the project code is standard-library Python plus the externally installed `relate-db` package.
 
 ## Files
 
-| File | What it is |
+| File | Purpose |
 |---|---|
-| `index.html` / `styles.css` / `app.js` | Static demo UI (no build step, no CDN, no external requests) |
-| `data/graph.rl` | Committed Relate store (single file, Parquet-backed) |
+| `index.html` / `styles.css` / `app.js` | Landing page and interactive snapshot demo; no build step or external assets |
+| `JUDGES.md` | 1/5/15-minute evaluation paths |
+| `tests/test_snapshot.py` | Offline snapshot, scoring-arithmetic, and landing smoke tests |
+| `.github/workflows/ci.yml` | Offline CI checks |
+| `.github/dependabot.yml` | Weekly GitHub Actions update checks |
+| `data/graph.rl` | Committed Relate graph store |
 | `data/seed.cypher` | Cypher that builds the store |
-| `data/tokens.json` | Snapshot source data (RugCheck + RPC) |
-| `data/snapshot.js` | Embedded snapshot for the static demo (generated by `build_snapshot.py`) |
-| `data/PROVENANCE.md` | Where every number came from, and what is missing |
-| `vet.py` | Scoring engine (the four queries + rules above) |
-| `queries.cypher` | The four signature queries, documented |
-| `serve.py` | Demo server (stdlib only; single-threaded by design — see below) |
-| `collector.py` | Snapshot collector (RugCheck + Solana RPC, stdlib only) |
+| `data/tokens.json` | Snapshot source data |
+| `data/snapshot.js` | Generated static-demo snapshot |
+| `data/PROVENANCE.md` | Sources, anomalies, and missing data |
+| `vet.py` | Four-query scoring engine and CLI |
+| `queries.cypher` | Documented signature queries |
+| `serve.py` | Single-threaded local demo server and JSON API |
+| `collector.py` | Live RugCheck/RPC snapshot collector |
 | `build_snapshot.py` | Regenerates `data/snapshot.js` from the store |
+| `demo/` | Recorded demo frames and videos; the landing gallery lazy-loads selected frames only |
 | `.mcp.json` | Read-only MCP server config |
 
-## Two Relate facts that shaped the server
+## Why the server is single-threaded
 
-`serve.py` is single-threaded with one shared connection, on purpose:
+`serve.py` keeps one shared Relate connection on one thread by design:
 
-1. **Connections are thread-affine** (DB-API threadsafety = 1). A connection used from a thread other than the one that opened it raises `ProgrammingError`. A threaded server with per-request connections cannot share one, and per-request connections hit fact 2.
-2. **The store takes an exclusive lock.** Opening a second connection while the first is alive fails with `OperationalError: storage locked`. Rapid sequential requests with per-request connections raced the close and failed intermittently.
+1. Relate connections are thread-affine.
+2. The store takes an exclusive lock, so competing connections can fail.
 
-One connection, one thread, no race. For a demo server that is the right trade-off; each request takes ~100 ms.
-
-## Install verification
-
-The release binary was verified before use: SHA256 checksum against the release `SHA256SUMS`, plus the SSH release signature (`ssh-keygen -Y verify` with the pinned `relate-release` key). Telemetry is off (`relate telemetry off`). Install artifacts live in `../install/`.
-
-## AI use disclosure
-
-This project was built with AI assistance (code, scoring design, and documentation were drafted with an AI coding agent and reviewed by the author). All data was fetched from live public sources (RugCheck API, Solana public RPC) and verified by hand; no holder, supply, or authority value was invented. The author reviewed and tested every part before submission.
+For a local demo, one connection and roughly 100 ms requests are the right trade-off.
 
 ## License
 
