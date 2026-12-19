@@ -268,3 +268,27 @@ footer { margin-top: 72px; padding: 26px 0 44px; border-top: 1px solid var(--lin
 .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
 .reveal.revealed{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+/* Toolbelt: richer, still light */
+.api-status{display:flex;gap:8px;align-items:center;color:var(--muted);font-weight:650}
+.api-dot{width:11px;height:11px;border-radius:50%;background:#f59e0b;flex:none}
+.api-dot.ok{background:#059669}.api-dot.down{background:#dc2626}
+.tool-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.tool-label{font-weight:800}
+.chip-btn{border:2px solid #111827;background:#fff;border-radius:999px;padding:6px 14px;font-weight:750;cursor:pointer;margin:2px}
+.chip-btn:hover{background:#ecfeff}.chip-btn.active{background:#111827;color:#fff}
+.compare-box{border:2px solid #111827;border-radius:20px;padding:18px;margin:22px 0;background:linear-gradient(145deg,#fff,#ecfeff);box-shadow:6px 8px 0 #111827}
+.compare-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.compare-row select{flex:1;min-width:130px;padding:11px;border:2px solid #111827;border-radius:12px;background:#fff;font-weight:700}
+.vs{font-weight:900;color:#ea580c}
+.compare-table th,.compare-table td{padding:10px}
+.bar-row{display:grid;grid-template-columns:130px 1fr auto;gap:10px;align-items:center;margin:8px 0}
+.bar{height:14px;background:#e5e7eb;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#0891b2,#2563eb);border-radius:999px}
+.verdict-tools details{margin:12px 0;border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:#fff}
+.verdict-tools summary{font-weight:800;cursor:pointer}
+.export-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.export-row button{border:2px solid #111827;background:#fef3c7;border-radius:999px;padding:8px 16px;font-weight:800;cursor:pointer}
+.export-row button:hover{background:#fde68a}
+.evidence-tools{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+@media(max-width:560px){.bar-row{grid-template-columns:100px 1fr auto}.compare-box{box-shadow:4px 6px 0 #111827}}
