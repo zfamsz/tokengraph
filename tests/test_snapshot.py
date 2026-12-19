@@ -109,6 +109,13 @@ class LandingSmokeTest(unittest.TestCase):
         self.assertGreaterEqual(self.html.count('loading="lazy"'), 2)
         self.assertGreaterEqual(self.html.count("<figcaption"), 3)
 
+    def test_live_mint_path_exists(self):
+        self.assertIn("api.rugcheck.xyz", self.js)
+        self.assertIn("vetLive", self.js)
+        self.assertIn("live: true", self.js)
+        self.assertIn("Live API unreachable", self.js)
+        self.assertIn("Paste any Solana mint", self.html)
+
     def test_reduced_motion_and_mobile_rules_exist(self):
         self.assertIn("@media (prefers-reduced-motion: reduce)", self.css)
         self.assertIn("@media (max-width: 560px)", self.css)
