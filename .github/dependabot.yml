@@ -1,0 +1,10 @@
+version: 2
+updates:
+  # The Python code uses the standard library plus the externally installed
+  # relate-db package; there is no pip manifest for Dependabot to update.
+  # Keep the GitHub Actions used by CI current instead.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 3
