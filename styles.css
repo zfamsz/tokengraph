@@ -294,3 +294,9 @@ footer a:hover, footer a:focus { text-decoration: underline; text-underline-offs
 .export-row button:hover{background:#fde68a}
 .evidence-tools{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
 @media(max-width:560px){.bar-row{grid-template-columns:100px 1fr auto}.compare-box{box-shadow:4px 6px 0 #111827}}
+
+/* FAQ (ID/EN) */
+.faq-lang{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.faq-item{border:2px solid #111827;border-radius:14px;padding:14px 18px;margin:10px 0;background:#fff}
+.faq-item summary{font-weight:800;cursor:pointer}
+.faq-item p{margin:10px 0 2px}
