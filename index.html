@@ -19,6 +19,7 @@
     <a href="#demo">Demo</a>
     <a href="#evidence">Evidence</a>
     <a href="#run">Run it</a>
+    <a href="#faq">FAQ</a>
   </nav>
 </header>
 
@@ -266,6 +267,31 @@
       <li><strong>SAFE is not a guarantee.</strong> It means the relationships in this snapshot look healthy. Thin or stale graphs deserve suspicion.</li>
     </ul>
   </section>
+  <section id="faq" class="section" aria-labelledby="faq-title">
+    <p class="eyebrow">FAQ</p>
+    <h2 id="faq-title">Sering ditanyakan</h2>
+    <p class="hint">Penjelasan singkat ala catatan blog: apa ini, kenapa graf, dan batasnya. / A short blog-style explainer: what this is, why a graph, and where it stops.</p>
+    <div class="faq-lang" role="group" aria-label="FAQ language">
+      <button type="button" class="chip-btn active" data-faq-lang="id">Bahasa Indonesia</button>
+      <button type="button" class="chip-btn" data-faq-lang="en">English</button>
+    </div>
+    <div data-faq-pane="id">
+      <details class="faq-item"><summary>TokenGraph itu apa?</summary><p>Alat cek token Solana dari sisi hubungan antarwallet-nya. Bukan cuma lihat harga dan volume, tapi siapa yang memegang tokennya, siapa yang meluncurkannya, wallet besar mana yang tumpang tindih dengan token lain, dan apakah likuiditasnya terkunci. Hasilnya skor 0–100 lengkap dengan alasan pengurangannya.</p></details>
+      <details class="faq-item"><summary>Kenapa pakai graf, bukan tabel biasa?</summary><p>Karena risiko token sering sembunyi di hubungan, bukan di angka tunggal. Contoh di snapshot ini: BOME dan RENDER berbagi dua holder besar yang sama — di tabel itu cuma dua baris terpisah, di graf jalurnya kelihatan jelas.</p></details>
+      <details class="faq-item"><summary>Skornya dihitung dari apa?</summary><p>Empat pertanyaan graf: riwayat deployer, konsentrasi 10 holder terbesar, klaster holder bersama di atas 5%, dan kunci likuiditas pool terbaik. Ditambah skor risiko tersimpan dan status mint/freeze authority. Di atas 70 SAFE, 45–69 CAUTION, di bawah 45 HIGH RISK.</p></details>
+      <details class="faq-item"><summary>Datanya dari mana, live atau snapshot?</summary><p>Papan enam token di halaman ini snapshot 3 Desember 2026. Kotak cek di bagian demo bisa menilai mint Solana apa pun secara live dari laporan publik RugCheck, tanpa akun dan tanpa kunci API.</p></details>
+      <details class="faq-item"><summary>Skor SAFE berarti aman dibeli?</summary><p>Tidak. SAFE cuma berarti hubungan yang tercatat terlihat sehat. Graf yang tipis atau basi tetap patut dicurigai, dan ini bukan saran keuangan.</p></details>
+      <details class="faq-item"><summary>Siapa yang membuat TokenGraph?</summary><p>TokenGraph dibuat dan dirawat oleh zfamsz. Kode sumbernya terbuka di GitHub dengan lisensi MIT, dan perintah Python-nya bisa dijalankan sendiri dari bagian Run it di atas.</p></details>
+    </div>
+    <div data-faq-pane="en" hidden>
+      <details class="faq-item"><summary>What is TokenGraph?</summary><p>A Solana token checker that looks at wallet relationships. Instead of only price and volume, it asks who holds the token, who launched it, which big wallets overlap with other tokens, and whether liquidity is locked. The result is a 0–100 score with every deduction shown.</p></details>
+      <details class="faq-item"><summary>Why a graph instead of a plain table?</summary><p>Token risk often hides in relationships, not single numbers. In this snapshot BOME and RENDER share two big holders — two separate rows in a table, one visible path in a graph.</p></details>
+      <details class="faq-item"><summary>What goes into the score?</summary><p>Four graph questions: deployer history, top-10 holder concentration, shared-holder clusters above 5%, and the best pool's liquidity lock, plus the stored risk score and mint/freeze authority status. 70+ is SAFE, 45–69 CAUTION, under 45 HIGH RISK.</p></details>
+      <details class="faq-item"><summary>Where does the data come from — live or snapshot?</summary><p>The six-token board on this page is a 3 December 2026 snapshot. The check box in the demo can vet any Solana mint live from the public RugCheck report, with no account or API key.</p></details>
+      <details class="faq-item"><summary>Does SAFE mean safe to buy?</summary><p>No. SAFE only means the recorded relationships look healthy. Thin or stale graphs still deserve suspicion, and this is not financial advice.</p></details>
+      <details class="faq-item"><summary>Who made TokenGraph?</summary><p>TokenGraph is made and maintained by zfamsz. The source is open on GitHub under the MIT license, and the Python commands can be run yourself from the Run it section above.</p></details>
+    </div>
+  </section>
 </main>
 
 <footer>
@@ -274,5 +300,14 @@
 
 <script src="data/snapshot.js"></script>
 <script src="app.js?v=20261219-tools"></script>
+<script>
+document.querySelectorAll("[data-faq-lang]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    document.querySelectorAll("[data-faq-lang]").forEach(function(b){ b.classList.toggle("active", b===btn); });
+    document.querySelectorAll("[data-faq-pane]").forEach(function(pane){ pane.hidden = pane.dataset.faqPane !== btn.dataset.faqLang; });
+    document.getElementById("faq-title").textContent = btn.dataset.faqLang === "id" ? "Sering ditanyakan" : "Frequently asked";
+  });
+});
+</script>
 </body>
 </html>
